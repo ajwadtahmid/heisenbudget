@@ -152,6 +152,7 @@ void main() {
         },
       );
       expect(title, findsOneWidget);
+      expect(find.byKey(const ValueKey('recovery-no-storage')), findsOneWidget);
       expect(
         tester
             .widget<OutlinedButton>(
@@ -194,6 +195,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.byKey(const ValueKey('recovery-restore-copy')), findsNothing);
+    expect(find.byKey(const ValueKey('recovery-no-storage')), findsNothing);
     await tap(tester, 'recovery-details');
     expect(
       find.textContaining('not a database', findRichText: true),
@@ -294,6 +296,50 @@ void main() {
     await tap(tester, 'recovery-confirm');
     await settleUntil(tester, find.byType(AppShell));
     expect(find.byType(AppShell), findsOneWidget);
+    await stop(tester);
+  });
+
+  testWidgets('Try again says so when the data still does not open', (
+    tester,
+  ) async {
+    await tester.runAsync(garbage);
+    await start(tester);
+    final message = find.byKey(const ValueKey('recovery-message'));
+    expect(message, findsNothing);
+
+    await tap(tester, 'recovery-retry');
+    await settleUntil(tester, message);
+    expect(title, findsOneWidget);
+    expect(find.text('Still could not open your data.'), findsOneWidget);
+    await stop(tester);
+  });
+
+  testWidgets('restoring the copy says so when it still does not open', (
+    tester,
+  ) async {
+    await tester.runAsync(() async {
+      final db = _openFile(files.database);
+      await db.customSelect('SELECT 1').get();
+      await db.close();
+      await files.copyBeforeUpgrade(currentSchemaVersion);
+    });
+    await start(
+      tester,
+      prefs: {schemaVersionPrefKey: currentSchemaVersion},
+      open: (file) => AppDatabase(
+        LazyDatabase(() async => throw StateError('still broken')),
+      ),
+    );
+    expect(title, findsOneWidget);
+
+    await tap(tester, 'recovery-restore-copy');
+    await tap(tester, 'recovery-confirm');
+    await settleUntil(tester, find.byKey(const ValueKey('recovery-message')));
+    expect(title, findsOneWidget);
+    expect(
+      find.text('The copy was put back, but it still could not be opened.'),
+      findsOneWidget,
+    );
     await stop(tester);
   });
 

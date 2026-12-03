@@ -97,6 +97,40 @@ void main() {
       expect(await files.copyVersion(), isNull);
     });
 
+    test('a journal left by an interrupted write is rolled back, not a '
+        'reason to refuse the file', () async {
+      final source = File('${dir.path}/source.sqlite');
+      final initial = openFile(source);
+      await initial.customSelect('SELECT 1').get();
+      await initial.close();
+
+      // Write more than the page cache holds, so SQLite starts changing the
+      // file and has a journal on disk, then copy both as a kill would leave
+      // them.
+      final raw = sqlite.sqlite3.open(source.path);
+      raw.execute('PRAGMA cache_size = 2');
+      raw.execute('CREATE TABLE half_done (x BLOB)');
+      raw.execute('BEGIN');
+      for (var i = 0; i < 50; i++) {
+        raw.execute('INSERT INTO half_done VALUES (zeroblob(8000))');
+      }
+      final journal = File('${source.path}-journal');
+      expect(journal.existsSync(), isTrue);
+      await source.copy(files.database.path);
+      await journal.copy('${files.database.path}-journal');
+      raw.execute('ROLLBACK');
+      raw.close();
+
+      final p = await prefs({schemaVersionPrefKey: currentSchemaVersion});
+      final db = await openAppDatabase(prefs: p, files: files, open: openFile);
+      addTearDown(db.close);
+      expect(await db.select(db.categories).get(), isNotEmpty);
+      final rows = await db
+          .customSelect('SELECT count(*) AS n FROM half_done')
+          .getSingle();
+      expect(rows.read<int>('n'), 0);
+    });
+
     test(
       'schema 3 is upgraded to 4, with the schema 3 file kept as a copy',
       () async {
@@ -299,18 +333,43 @@ void main() {
     test('is deleted after $kKeep days, kept before', () async {
       await makeDatabaseFile();
       await files.copyBeforeUpgrade(2);
-      final copy = (await files.safetyCopy)!;
       final now = DateTime(2026, 11, 1);
 
-      await copy.setLastModified(now.subtract(const Duration(days: 13)));
+      // The folder name holds when the copy was made.
+      Future<void> madeAt(DateTime time) async {
+        final folder = (await files.safetyCopy)!.parent;
+        await folder.rename(
+          '${dir.path}/heisenbudget.before-v2.'
+          '${time.microsecondsSinceEpoch}.copy',
+        );
+      }
+
+      await madeAt(now.subtract(const Duration(days: 13)));
       await files.pruneCopies(now);
       expect(await files.copyVersion(), 2);
 
-      await copy.setLastModified(
+      await madeAt(
         now.subtract(const Duration(days: DatabaseFiles.copyKeepDays)),
       );
       await files.pruneCopies(now);
       expect(await files.copyVersion(), isNull);
+    });
+
+    test('its age is when it was made, whatever the file time says', () async {
+      await makeDatabaseFile();
+      // As on an iPhone, where a copied file keeps the original's time.
+      await files.database.setLastModified(
+        DateTime.now().subtract(const Duration(days: 30)),
+      );
+      await files.copyBeforeUpgrade(2);
+      await (await files.safetyCopy)!.setLastModified(
+        DateTime.now().subtract(const Duration(days: 30)),
+      );
+
+      await files.pruneCopies(DateTime.now());
+      expect(await files.copyVersion(), 2);
+      final made = (await files.copyMadeAt())!;
+      expect(DateTime.now().difference(made).inMinutes, lessThan(1));
     });
 
     test('Erase everything deletes it too', () async {

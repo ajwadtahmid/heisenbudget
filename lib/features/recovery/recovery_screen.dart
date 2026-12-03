@@ -176,6 +176,16 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
                   'Choose how to continue. Restoring or erasing requires confirmation.',
                   style: theme.textTheme.bodyMedium?.copyWith(color: c.dim),
                 ),
+                if (!widget.storageAvailable) ...[
+                  const SizedBox(height: Gap.s),
+                  Text(
+                    "The phone's storage could not be reached, so nothing has "
+                    'been deleted and only Try again works. Restart the phone, '
+                    'then try again.',
+                    key: const ValueKey('recovery-no-storage'),
+                    style: theme.textTheme.bodyMedium?.copyWith(color: c.error),
+                  ),
+                ],
                 const SizedBox(height: Gap.l),
                 FilledButton(
                   key: const ValueKey('recovery-retry'),

@@ -103,19 +103,30 @@ class _AppBootstrapState extends State<AppBootstrap> {
     }
   }
 
-  Future<void> _again() async {
+  /// Tries to open the data again; true when it opened.
+  Future<bool> _again() async {
     final attempt = _start();
     setState(() {
       _boot = attempt;
     });
-    await attempt;
+    return (await attempt).db != null;
+  }
+
+  Future<void> _retry() async {
+    if (!await _again()) {
+      throw const BackupFormatException('Still could not open your data.');
+    }
   }
 
   Future<void> _restoreCopy(DatabaseFiles files) async {
     await _recovery(files).recoverInterrupted();
     final version = await files.restoreCopy();
     await widget.prefs.setInt(schemaVersionPrefKey, version);
-    await _again();
+    if (!await _again()) {
+      throw const BackupFormatException(
+        'The copy was put back, but it still could not be opened.',
+      );
+    }
   }
 
   Future<void> _erase(DatabaseFiles files) async {
@@ -191,7 +202,7 @@ class _AppBootstrapState extends State<AppBootstrap> {
             storageAvailable: boot.files != null,
             copyMadeAt: boot.copyMadeAt,
             pickBackup: widget.exchange.pickFile,
-            onRetry: _again,
+            onRetry: _retry,
             onRestoreCopy: () => _restoreCopy(boot.files!),
             onRestoreBackup: (data) => _restoreBackup(boot.files!, data),
             onErase: () => _erase(boot.files!),

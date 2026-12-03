@@ -33,7 +33,20 @@ class DatabaseFiles {
   }
 
   int _inspect(File file, {bool validate = false}) {
-    final db = sqlite.sqlite3.open(file.path, mode: sqlite.OpenMode.readOnly);
+    try {
+      return _read(file, sqlite.OpenMode.readOnly, validate);
+    } on sqlite.SqliteException catch (e) {
+      // A read-only connection cannot roll back the journal an interrupted
+      // write leaves behind; a read-write one does what SQLite always does.
+      if (e.resultCode != _sqliteReadonly) rethrow;
+      return _read(file, sqlite.OpenMode.readWrite, validate);
+    }
+  }
+
+  static const _sqliteReadonly = 8;
+
+  int _read(File file, sqlite.OpenMode mode, bool validate) {
+    final db = sqlite.sqlite3.open(file.path, mode: mode);
     try {
       if (validate) {
         final check = db.select('PRAGMA quick_check');
@@ -74,7 +87,16 @@ class DatabaseFiles {
   /// Current completed copy, including legacy installations. Never a partial one.
   Future<File?> get safetyCopy async => (await _latest())?.file;
   Future<int?> copyVersion() async => (await _latest())?.version;
-  Future<DateTime?> copyMadeAt() async => (await safetyCopy)?.lastModified();
+
+  /// A copy's folder name holds when it was made. File times are not trusted:
+  /// on Apple phones a copied file keeps the original's time.
+  Future<DateTime?> copyMadeAt() async {
+    final copy = await _latest();
+    if (copy == null) return null;
+    return copy.generation > 0
+        ? DateTime.fromMicrosecondsSinceEpoch(copy.generation)
+        : copy.file.lastModified();
+  }
 
   Future<void> _copyFiles(File source, File target) async {
     for (final suffix in _suffixes) {
