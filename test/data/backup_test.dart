@@ -101,6 +101,18 @@ void main() {
     rejects('repeated category id', (b) => catOf(b, 1)['id'] = 1);
     rejects('category without a name', (b) => catOf(b)['name'] = '  ');
     rejects('unknown category type', (b) => catOf(b)['type'] = 'loan');
+    rejects('a protected category that is not Other', (b) {
+      catOf(b)['isProtected'] = true;
+    });
+    test('accepts the protected Other of each type', () {
+      final b = validBackup();
+      (b['categories']! as List).addAll([
+        {'id': 3, 'name': 'Other', 'type': 'expense', 'isProtected': true},
+        {'id': 4, 'name': 'Other', 'type': 'income', 'isProtected': true},
+      ]);
+      final data = BackupData.parse(bytesOf(b));
+      expect(data.categories.where((c) => c.isProtected), hasLength(2));
+    });
     rejects('same name in the same type, any case', (b) {
       (b['categories']! as List).add({
         'id': 3,

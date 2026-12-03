@@ -2,14 +2,40 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:heisenbudget/core/theme.dart';
 import 'package:heisenbudget/data/backup/backup_data.dart';
+import 'package:heisenbudget/data/backup/csv_import.dart';
+import 'package:heisenbudget/data/backup/csv_importer.dart';
 import 'package:heisenbudget/features/settings/csv_import_screen.dart';
+import 'package:heisenbudget/providers/database_providers.dart';
 
 import 'backup_ui_test.dart' show FakeFileExchange, openSettings, tapTile;
 import 'test_helpers.dart';
 
 Uint8List text(String s) => Uint8List.fromList(utf8.encode(s));
+
+/// An importer whose check fails until told to work.
+class _FlakyImporter extends CsvImporter {
+  _FlakyImporter(super.db);
+
+  bool failing = true;
+
+  @override
+  Future<ImportAnalysis> analyze(
+    List<ImportRow> rows, {
+    required bool createCategories,
+    required bool skipDuplicates,
+  }) async {
+    if (failing) throw StateError('the check failed');
+    return super.analyze(
+      rows,
+      createCategories: createCategories,
+      skipDuplicates: skipDuplicates,
+    );
+  }
+}
 
 const _good =
     'Date,Type,Category,Title,Amount,Note\n'
@@ -214,9 +240,7 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('csv-bad-list')));
       await settle(tester);
       expect(
-        find.text(
-          'Line 3: The date "sometime" could not be read with this date order',
-        ),
+        find.textContaining('Line 3: The date "sometime" could not be read'),
         findsOneWidget,
       );
       expect(
@@ -226,6 +250,29 @@ void main() {
 
       await tapTile(tester, 'csv-import');
       expect(find.text('Imported 1 transaction'), findsOneWidget);
+      await disposeEnv(tester, env);
+    });
+
+    testWidgets('many rows with one problem are listed as one line', (
+      tester,
+    ) async {
+      final env = await createEnv(tester);
+      await start(
+        tester,
+        env,
+        text(
+          'Date,Amount\n'
+          '2026-10-01,5\n'
+          '${'sometime,5\n' * 30}',
+        ),
+      );
+      await pickAndOpen(tester);
+
+      await tester.ensureVisible(find.byKey(const ValueKey('csv-bad-list')));
+      await tester.tap(find.byKey(const ValueKey('csv-bad-list')));
+      await settle(tester);
+      expect(find.textContaining('Lines 3–32: The date'), findsOneWidget);
+      expect(find.textContaining('more.'), findsNothing);
       await disposeEnv(tester, env);
     });
 
@@ -358,6 +405,38 @@ void main() {
   });
 
   group('large text', () {
+    testWidgets('a failed check shows the error with Try again, not a '
+        'spinner', (tester) async {
+      final env = await createEnv(tester);
+      final importer = _FlakyImporter(env.db);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            ...env.overrides,
+            csvImporterProvider.overrideWithValue(importer),
+          ],
+          child: MaterialApp(
+            theme: lightTheme(),
+            home: CsvImportScreen(table: parseCsv(_good)),
+          ),
+        ),
+      );
+      await settle(tester);
+
+      expect(find.byKey(const ValueKey('csv-check-failed')), findsOneWidget);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(importEnabled(tester), isFalse);
+
+      importer.failing = false;
+      await tester.tap(find.byKey(const ValueKey('csv-check-retry')));
+      await settle(tester);
+
+      expect(find.byKey(const ValueKey('csv-check-failed')), findsNothing);
+      expect(find.text('2 transactions will be added.'), findsOneWidget);
+      expect(importEnabled(tester), isTrue);
+      await disposeEnv(tester, env);
+    });
+
     testWidgets('the page fits at 200% text on a narrow screen', (
       tester,
     ) async {

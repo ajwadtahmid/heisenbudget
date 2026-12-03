@@ -321,7 +321,10 @@ CsvMapping guessMapping(CsvTable table) {
   m.date ??= bestColumn(_isDateLike, used);
   if (m.date != null) used.add(m.date!);
   if (!m.hasAmount) {
-    m.amount = bestColumn((s) => _parseAmount(s).cents != null, used);
+    m.amount = bestColumn(
+      (s) => _parseAmount(s, commaGroups: true).cents != null,
+      used,
+    );
   }
 
   final samples = [
@@ -350,7 +353,9 @@ final _monthNameDay = RegExp(r'^([A-Za-z]{3,9})\.? (\d{1,2}),? (\d{4})$');
 
 String _dateOnlyText(String raw) {
   final s = raw.trim();
-  final cut = s.indexOf(RegExp(r'T|\s\d{1,2}:'));
+  // A time part starts at a T between digits (`2026-10-05T10:00`) or at a
+  // clock after a space; a T inside a month name (`05-OCT-2026`) is not one.
+  final cut = s.indexOf(RegExp(r'(?<=\d)T(?=\d)|\s\d{1,2}:'));
   return (cut > 0 ? s.substring(0, cut) : s).trim();
 }
 
@@ -395,8 +400,10 @@ const _months = {
 };
 
 /// A date in the stated [order] (month names work in any order), or null when
-/// it is not a real date or is outside the years the app stores.
-DateTime? parseImportDate(String raw, DateOrder order) {
+/// it is not a real date or is outside the years the app stores. A two-digit
+/// year is read as 20xx unless that is more than ten years after [now] (today
+/// when omitted), when it is 19xx: `99` is 1999, `31` in 2026 is 2031.
+DateTime? parseImportDate(String raw, DateOrder order, {DateTime? now}) {
   final s = _dateOnlyText(raw);
   int? y, mo, d;
   final iso = _isoDate.firstMatch(s);
@@ -411,7 +418,10 @@ DateTime? parseImportDate(String raw, DateOrder order) {
     final a = int.parse(parts.group(1)!);
     final b = int.parse(parts.group(2)!);
     var year = int.parse(parts.group(3)!);
-    if (parts.group(3)!.length == 2) year += 2000;
+    if (parts.group(3)!.length == 2) {
+      year += 2000;
+      if (year > (now ?? DateTime.now()).year + 10) year -= 100;
+    }
     y = year;
     if (order == DateOrder.mdy) {
       mo = a;
@@ -438,7 +448,14 @@ DateTime? parseImportDate(String raw, DateOrder order) {
 
 /// A signed amount in cents from text such as `12.50`, `-12.50`, `(12.50)`,
 /// `$1,234.56`, `12.50-` or `1.234,56 €`, or an error message.
-({int? cents, String? error}) _parseAmount(String raw) {
+///
+/// A lone grouped number such as `1,500` is ambiguous (1,500 or 1.5); the typed
+/// field refuses it. A column tells more than one cell does, so with
+/// [commaGroups] (no cell in the column uses a decimal comma) it is 1500.
+({int? cents, String? error}) _parseAmount(
+  String raw, {
+  bool commaGroups = false,
+}) {
   var s = raw.trim().replaceAll('−', '-');
   if (s.isEmpty) return (cents: null, error: 'There is no amount');
   final negative = s.contains('-') || (s.startsWith('(') && s.endsWith(')'));
@@ -446,16 +463,34 @@ DateTime? parseImportDate(String raw, DateOrder order) {
   if (s.isEmpty) {
     return (cents: null, error: 'The amount "${raw.trim()}" is not a number');
   }
+  if (commaGroups && RegExp(r'^\d{1,3}(,\d{3})+$').hasMatch(s)) {
+    s = s.replaceAll(',', '');
+  }
   final parsed = parseMoney(s);
   if (parsed.cents == null) {
     final message = parsed.error == errorNotPositive
         ? 'The amount is zero'
         : parsed.error == errorTooLarge
         ? 'The amount is too large'
+        : parsed.error == errorThousandsSeparator
+        ? 'The amount "${raw.trim()}" has a comma that could be a thousands '
+              'separator or a decimal mark'
         : 'The amount "${raw.trim()}" is not a number';
     return (cents: null, error: message);
   }
   return (cents: negative ? -parsed.cents! : parsed.cents, error: null);
+}
+
+/// Whether the commas in a column of amounts are thousands separators: true
+/// unless some cell ends in a decimal comma (`12,5`, `1.234,56`).
+bool _commaGroups(Iterable<String> cells) {
+  final decimalComma = RegExp(r',\d{1,2}$');
+  for (final raw in cells) {
+    if (decimalComma.hasMatch(raw.replaceAll(RegExp(r'[^0-9.,]'), ''))) {
+      return false;
+    }
+  }
+  return true;
 }
 
 TransactionType? _typeOf(String raw) {
@@ -541,6 +576,12 @@ List<ImportRow> readRows(CsvTable table, CsvMapping m) {
   String cell(List<String> row, int? c) =>
       c == null || c >= row.length ? '' : row[c];
 
+  final commaGroups = _commaGroups([
+    for (final c in [m.amount, m.moneyOut, m.moneyIn])
+      if (c != null)
+        for (var i = start; i < table.rows.length; i++) cell(table.rows[i], c),
+  ]);
+
   final out = <ImportRow>[];
   for (var i = start; i < table.rows.length; i++) {
     final row = table.rows[i];
@@ -554,7 +595,9 @@ List<ImportRow> readRows(CsvTable table, CsvMapping m) {
         fail(
           raw.isEmpty
               ? 'There is no date'
-              : 'The date "$raw" could not be read with this date order',
+              : 'The date "$raw" could not be read (it reads dates like '
+                    '2026-10-05, 10/05/2026 or 5 Oct 2026, in the date order '
+                    'chosen above)',
         ),
       );
       continue;
@@ -563,7 +606,7 @@ List<ImportRow> readRows(CsvTable table, CsvMapping m) {
     int cents;
     TransactionType type;
     if (m.amount != null) {
-      final a = _parseAmount(cell(row, m.amount));
+      final a = _parseAmount(cell(row, m.amount), commaGroups: commaGroups);
       if (a.cents == null) {
         out.add(fail(a.error!));
         continue;
@@ -589,8 +632,12 @@ List<ImportRow> readRows(CsvTable table, CsvMapping m) {
     } else {
       final outText = cell(row, m.moneyOut).trim();
       final inText = cell(row, m.moneyIn).trim();
-      final o = outText.isEmpty ? null : _parseAmount(outText);
-      final n = inText.isEmpty ? null : _parseAmount(inText);
+      final o = outText.isEmpty
+          ? null
+          : _parseAmount(outText, commaGroups: commaGroups);
+      final n = inText.isEmpty
+          ? null
+          : _parseAmount(inText, commaGroups: commaGroups);
       final oValue = o?.cents?.abs();
       final nValue = n?.cents?.abs();
       if (o?.error != null && o!.error != 'The amount is zero') {
@@ -645,4 +692,38 @@ List<ImportRow> readRows(CsvTable table, CsvMapping m) {
     );
   }
   return out;
+}
+
+/// The rows that could not be read, one entry per kind of problem (the same
+/// message whatever value it quotes), in the order they first appear. [message]
+/// is the first row's own text and [lines] every line with that problem.
+List<({String message, List<int> lines})> groupImportProblems(
+  Iterable<ImportRow> bad,
+) {
+  final groups = <String, ({String message, List<int> lines})>{};
+  for (final row in bad) {
+    final kind = row.error!.replaceAll(RegExp(r'"[^"]*"'), '"…"');
+    groups.putIfAbsent(kind, () => (message: row.error!, lines: <int>[]));
+    groups[kind]!.lines.add(row.line);
+  }
+  return groups.values.toList();
+}
+
+/// `Line 5`, `Lines 2–21, 24`; past [maxRanges] runs of lines, `and N more`.
+String importLinesLabel(List<int> lines, {int maxRanges = 12}) {
+  final ranges = <(int, int)>[];
+  for (final line in lines) {
+    if (ranges.isNotEmpty && line == ranges.last.$2 + 1) {
+      ranges.last = (ranges.last.$1, line);
+    } else {
+      ranges.add((line, line));
+    }
+  }
+  final shown = ranges
+      .take(maxRanges)
+      .map((r) => r.$1 == r.$2 ? '${r.$1}' : '${r.$1}–${r.$2}')
+      .join(', ');
+  final hidden = ranges.skip(maxRanges).fold(0, (n, r) => n + r.$2 - r.$1 + 1);
+  final label = '${lines.length == 1 ? 'Line' : 'Lines'} $shown';
+  return hidden == 0 ? label : '$label and $hidden more';
 }

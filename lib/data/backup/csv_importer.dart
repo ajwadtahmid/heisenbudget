@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 
+import '../../core/constants.dart';
 import '../../domain/iso_date.dart';
 import '../../domain/transaction_type.dart';
 import '../database/app_database.dart';
@@ -155,10 +156,29 @@ class CsvImporter {
       final ids = <String, int>{
         for (final c in categories) _catKey(c.type, c.name): c.id,
       };
-      int otherFor(TransactionType type) =>
-          categories.firstWhere((c) => c.type == type && c.isProtected).id;
-
       final repo = CategoryRepository(_db);
+      // Where rows with no category go. A file restored from a backup may lack
+      // the protected "Other", so fall back to one by that name, then make it.
+      final others = <TransactionType, int>{};
+      Future<int> otherFor(TransactionType type) async {
+        final known = others[type];
+        if (known != null) return known;
+        final fallback = categories.where(
+          (c) =>
+              c.type == type &&
+              c.name.toLowerCase() == otherCategoryName.toLowerCase(),
+        );
+        final protected = categories.where(
+          (c) => c.type == type && c.isProtected,
+        );
+        final id = protected.isNotEmpty
+            ? protected.first.id
+            : fallback.isNotEmpty
+            ? fallback.first.id
+            : (await repo.add(otherCategoryName, type)).id;
+        return others[type] = id;
+      }
+
       var made = 0;
       for (final entry in plan.created.entries) {
         final type = entry.key.startsWith('income|')
@@ -179,12 +199,13 @@ class CsvImporter {
       for (final row in plan.rows) {
         final name = row.category;
         final id = name == null ? null : ids[_catKey(row.type!, name)];
+        final categoryId = id ?? await otherFor(row.type!);
         companions.add(
           TransactionsCompanion.insert(
             amountCents: row.cents!,
             type: row.type!,
             date: toIsoDate(row.date!),
-            categoryId: id ?? otherFor(row.type!),
+            categoryId: categoryId,
             note: Value(row.note.isEmpty ? null : row.note),
             title: Value(row.title.isEmpty ? null : row.title),
             createdAt: now,

@@ -202,6 +202,46 @@ void main() {
       );
     });
 
+    test('upper-case month names are read, and only a T between digits '
+        'starts a time', () {
+      expect(
+        parseImportDate('05-OCT-2026', DateOrder.dmy),
+        DateTime(2026, 10, 5),
+      );
+      expect(
+        parseImportDate('OCT 5, 2026', DateOrder.dmy),
+        DateTime(2026, 10, 5),
+      );
+      expect(
+        parseImportDate('5 AUGUST 2026', DateOrder.dmy),
+        DateTime(2026, 8, 5),
+      );
+      expect(
+        parseImportDate('SEPT 5, 2026', DateOrder.dmy),
+        DateTime(2026, 9, 5),
+      );
+      expect(
+        parseImportDate('2026-10-05T10:00:00', DateOrder.ymd),
+        DateTime(2026, 10, 5),
+      );
+    });
+
+    test('a file of upper-case months is read in full', () {
+      final rows = rowsOf(
+        'Date,Amount\n05-OCT-2026,-5\n06-AUG-2026,-6\n07-SEP-2026,-7\n',
+      );
+      expect(rows.every((r) => r.ok), isTrue);
+    });
+
+    test('a two-digit year is this century unless that is far ahead', () {
+      final now = DateTime(2026, 1, 1);
+      DateTime? read(String s) => parseImportDate(s, DateOrder.dmy, now: now);
+      expect(read('3.10.26'), DateTime(2026, 10, 3));
+      expect(read('3.10.36'), DateTime(2036, 10, 3));
+      expect(read('3.10.37'), DateTime(1937, 10, 3));
+      expect(read('3.10.99'), DateTime(1999, 10, 3));
+    });
+
     test('impossible or out of range dates are refused', () {
       expect(parseImportDate('2026-02-30', DateOrder.ymd), isNull);
       expect(parseImportDate('31/04/2026', DateOrder.dmy), isNull);
@@ -245,6 +285,45 @@ void main() {
         TransactionType.expense,
         TransactionType.income,
         TransactionType.expense,
+      ]);
+    });
+
+    test('whole amounts with a thousands comma are read', () {
+      final rows = rowsOf(
+        'Date,Amount\n'
+        '2026-10-05,"-1,500"\n'
+        '2026-10-06,"-12,000"\n'
+        '2026-10-07,"2,500.00"\n'
+        '2026-10-08,"1,234,567"\n',
+      );
+      expect(rows.every((r) => r.ok), isTrue);
+      expect(rows.map((r) => r.cents), [150000, 1200000, 250000, 123456700]);
+    });
+
+    test('in a column that uses decimal commas, 1,500 is left as unclear', () {
+      final rows = rowsOf(
+        'Date,Amount\n'
+        '2026-10-05,"-1,50"\n'
+        '2026-10-06,"-1,500"\n',
+      );
+      expect(rows[0].cents, 150);
+      expect(
+        rows[1].error,
+        'The amount "-1,500" has a comma that could be a thousands separator '
+        'or a decimal mark',
+      );
+    });
+
+    test('money out and in columns read grouped whole amounts too', () {
+      final rows = rowsOf(
+        'Date,Debit,Credit\n'
+        '2026-10-01,"1,500",\n'
+        '2026-10-02,,"2,000"\n',
+      );
+      expect(rows.map((r) => r.cents), [150000, 200000]);
+      expect(rows.map((r) => r.type), [
+        TransactionType.expense,
+        TransactionType.income,
       ]);
     });
 
@@ -320,6 +399,34 @@ void main() {
       final rows = rowsOf('Date,Amount,Note\n2026-10-01\n2026-10-02,5\n');
       expect(rows[0].error, 'There is no amount');
       expect(rows[1].ok, isTrue);
+    });
+  });
+
+  group('the problems list', () {
+    test('groups rows by what is wrong, whatever value they quote', () {
+      final rows = rowsOf(
+        'Date,Amount\n'
+        '2026-10-01,5\n'
+        'sometime,5\n'
+        'later,5\n'
+        '2026-10-04,abc\n'
+        'soon,5\n',
+      );
+      final groups = groupImportProblems(rows.where((r) => !r.ok));
+      expect(groups, hasLength(2));
+      expect(groups[0].lines, [3, 4, 6]);
+      expect(groups[0].message, contains('"sometime"'));
+      expect(groups[1].lines, [5]);
+      expect(groups[1].message, contains('"abc"'));
+    });
+
+    test('lines are written as runs', () {
+      expect(importLinesLabel([7]), 'Line 7');
+      expect(importLinesLabel([2, 3, 4, 5, 9]), 'Lines 2–5, 9');
+      expect(
+        importLinesLabel([for (var i = 1; i <= 14; i++) i * 2], maxRanges: 3),
+        'Lines 2, 4, 6 and 11 more',
+      );
     });
   });
 
@@ -532,6 +639,25 @@ void main() {
         expect((await cats.watchAll().first).length, before);
       },
     );
+
+    test('a database with no protected Other still takes rows with no '
+        'category', () async {
+      await (db.delete(
+        db.categories,
+      )..where((c) => c.isProtected.equals(true))).go();
+
+      final result = await run('Date,Amount\n2026-10-03,-5\n2026-10-04,9\n');
+
+      expect(result.imported, 2);
+      final others = (await cats.watchAll().first).where(
+        (c) => c.name == 'Other',
+      );
+      expect(others.map((c) => c.type).toSet(), {
+        TransactionType.expense,
+        TransactionType.income,
+      });
+      expect(await txs.watchFiltered().first, hasLength(2));
+    });
 
     test('more than 50 new categories: the rest go to Other', () async {
       final csv = StringBuffer('Date,Category,Amount\n');

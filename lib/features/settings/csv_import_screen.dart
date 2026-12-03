@@ -52,6 +52,7 @@ class _CsvImportScreenState extends ConsumerState<CsvImportScreen> {
   List<ImportRow>? _rows;
   String? _fileError;
   ImportAnalysis? _analysis;
+  bool _checkFailed = false;
   int _token = 0;
 
   @override
@@ -88,6 +89,7 @@ class _CsvImportScreenState extends ConsumerState<CsvImportScreen> {
 
   void _recompute() {
     _analysis = null;
+    _checkFailed = false;
     _fileError = null;
     if (!_m.isComplete) {
       _rows = null;
@@ -113,9 +115,7 @@ class _CsvImportScreenState extends ConsumerState<CsvImportScreen> {
         })
         .catchError((_) {
           if (mounted && token == _token) {
-            setState(
-              () => _error = 'Could not check the file against your data.',
-            );
+            setState(() => _checkFailed = true);
           }
         });
   }
@@ -356,6 +356,22 @@ class _CsvImportScreenState extends ConsumerState<CsvImportScreen> {
               key: const ValueKey('csv-why'),
               style: theme.textTheme.bodyMedium?.copyWith(color: c.error),
             )
+          else if (analysis == null && _checkFailed)
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Could not check the file against your data.',
+                  key: const ValueKey('csv-check-failed'),
+                  style: theme.textTheme.bodyMedium?.copyWith(color: c.error),
+                ),
+                TextButton(
+                  key: const ValueKey('csv-check-retry'),
+                  onPressed: () => setState(_recompute),
+                  child: const Text('Try again'),
+                ),
+              ],
+            )
           else if (analysis == null)
             const Padding(
               padding: EdgeInsets.all(Gap.m),
@@ -413,23 +429,16 @@ class _CsvImportScreenState extends ConsumerState<CsvImportScreen> {
                 tilePadding: EdgeInsets.zero,
                 title: const Text('Show the problems'),
                 children: [
-                  for (final row in bad.take(20))
+                  for (final problem in groupImportProblems(bad))
                     Align(
                       alignment: Alignment.centerLeft,
                       child: Padding(
                         padding: const EdgeInsets.only(bottom: Gap.xs),
                         child: Text(
-                          'Line ${row.line}: ${row.error}',
+                          '${importLinesLabel(problem.lines)}: '
+                          '${problem.message}',
                           style: theme.textTheme.bodySmall,
                         ),
-                      ),
-                    ),
-                  if (bad.length > 20)
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: Text(
-                        '…and ${bad.length - 20} more.',
-                        style: theme.textTheme.bodySmall,
                       ),
                     ),
                 ],

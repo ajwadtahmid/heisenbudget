@@ -390,6 +390,18 @@ List<CategoryRow> _parseCategories(Object? json) {
       ),
     );
   }
+  // The app protects one "Other" per type, and only that. A file that
+  // protects anything else would make that category impossible to change.
+  for (final type in TransactionType.values) {
+    final protected = rows.where((c) => c.type == type && c.isProtected);
+    if (protected.length > 1 ||
+        protected.any((c) => c.name != otherCategoryName)) {
+      throw _damaged(
+        'categories',
+        'only the $otherCategoryName category can be protected',
+      );
+    }
+  }
   return rows;
 }
 
