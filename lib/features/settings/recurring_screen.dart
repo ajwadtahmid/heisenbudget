@@ -21,7 +21,8 @@ class RecurringScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final rules = ref.watch(recurringRulesProvider).value ?? const [];
+    final rulesAsync = ref.watch(recurringRulesProvider);
+    final rules = rulesAsync.value ?? const [];
     final categories = ref.watch(allCategoriesProvider).value ?? const [];
     final symbol = ref.watch(settingsProvider.select((s) => s.currencySymbol));
     final c = context.appColors;
@@ -49,7 +50,17 @@ class RecurringScreen extends ConsumerWidget {
       });
 
     final failed = ref.watch(recurringCatchUpFailuresProvider) > 0;
-    final content = sorted.isEmpty
+    final content = rulesAsync.value == null
+        ? (rulesAsync.hasError
+              ? EmptyState(
+                  key: const ValueKey('recurring-error'),
+                  icon: Icons.error_outline,
+                  message: 'Could not load your repeating transactions.',
+                  actionLabel: 'Try again',
+                  onAction: () => ref.invalidate(recurringRulesProvider),
+                )
+              : const Center(child: CircularProgressIndicator()))
+        : sorted.isEmpty
         ? const EmptyState(
             icon: Icons.repeat,
             message:

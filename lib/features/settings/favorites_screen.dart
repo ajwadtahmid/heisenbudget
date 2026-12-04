@@ -19,7 +19,8 @@ class FavoritesScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final favorites = ref.watch(favoritesProvider).value ?? const [];
+    final favoritesAsync = ref.watch(favoritesProvider);
+    final favorites = favoritesAsync.value ?? const [];
     final categories = ref.watch(allCategoriesProvider).value ?? const [];
     final symbol = ref.watch(settingsProvider.select((s) => s.currencySymbol));
     final c = context.appColors;
@@ -56,7 +57,17 @@ class FavoritesScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(title: const Text('Quick add')),
-      body: favorites.isEmpty
+      body: favoritesAsync.value == null
+          ? (favoritesAsync.hasError
+                ? EmptyState(
+                    key: const ValueKey('favorites-error'),
+                    icon: Icons.error_outline,
+                    message: 'Could not load your favorites.',
+                    actionLabel: 'Try again',
+                    onAction: () => ref.invalidate(favoritesProvider),
+                  )
+                : const Center(child: CircularProgressIndicator()))
+          : favorites.isEmpty
           ? const EmptyState(
               icon: Icons.bolt_outlined,
               message:

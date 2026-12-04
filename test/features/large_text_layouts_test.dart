@@ -227,6 +227,8 @@ void main() {
       find.byType(ListView).last,
       const Offset(0, -150),
     );
+    await tester.ensureVisible(find.byKey(const ValueKey('save-button')));
+    await tester.pump();
     await tester.tap(find.byKey(const ValueKey('save-button')));
     await settle(tester);
 

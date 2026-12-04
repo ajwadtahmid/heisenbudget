@@ -151,6 +151,15 @@ class _FavoriteEditorState extends ConsumerState<_FavoriteEditor> {
         });
       }
       return;
+    } catch (_) {
+      // Nothing was saved. Stay open so what was typed is kept.
+      if (mounted) {
+        setState(() {
+          _saving = false;
+          _error = 'Could not save this favorite. Try again.';
+        });
+      }
+      return;
     }
     if (_isNew) {
       messenger.currentState

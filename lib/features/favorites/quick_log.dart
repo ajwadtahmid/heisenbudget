@@ -45,25 +45,33 @@ Future<void> logFavoriteNow(WidgetRef ref, FavoriteRow favorite) async {
   final messenger = ref.read(rootMessengerKeyProvider);
   final symbol = ref.read(settingsProvider).currencySymbol;
   final cents = favorite.amountCents!;
+  final today = ref.read(clockProvider);
   final id = await repo.add(
     TransactionInput(
       amountCents: cents,
       type: favorite.type,
-      date: ref.read(clockProvider),
+      date: today,
       categoryId: favorite.categoryId,
       note: favorite.note,
       title: favorite.title,
     ),
   );
   HapticFeedback.selectionClick();
-  final nudge = favorite.type == TransactionType.expense
-      ? await overBudgetMessage(
-          ref,
-          categoryId: favorite.categoryId,
-          date: ref.read(clockProvider),
-          amountCents: cents,
-        )
-      : null;
+  // The transaction is saved by now: a failed budget check only costs the
+  // hint, and must not make the caller think nothing was logged.
+  String? nudge;
+  if (favorite.type == TransactionType.expense) {
+    try {
+      nudge = await overBudgetMessage(
+        ref,
+        categoryId: favorite.categoryId,
+        date: today,
+        amountCents: cents,
+      );
+    } catch (_) {
+      nudge = null;
+    }
+  }
   final signed = favorite.type == TransactionType.income ? cents : -cents;
   messenger.currentState
     ?..hideCurrentSnackBar()

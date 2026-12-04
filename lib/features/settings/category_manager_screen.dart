@@ -9,6 +9,7 @@ import '../../domain/transaction_type.dart';
 import '../../providers/category_providers.dart';
 import '../../providers/database_providers.dart';
 import '../shared/category_tile.dart';
+import '../shared/empty_state.dart';
 import '../transaction_form/new_category_dialog.dart';
 
 /// Add, rename, archive and restore categories. Two tabs: Expense, Income.
@@ -47,7 +48,8 @@ class _CategoryList extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final all = (ref.watch(allCategoriesProvider).value ?? const [])
+    final loaded = ref.watch(allCategoriesProvider);
+    final all = (loaded.value ?? const <CategoryRow>[])
         .where((c) => c.type == type)
         .toList();
     final active = all.where((c) => !c.isArchived).toList();
@@ -55,125 +57,142 @@ class _CategoryList extends ConsumerWidget {
     final repo = ref.read(categoryRepositoryProvider);
 
     return Scaffold(
-      floatingActionButton: FloatingActionButton.extended(
-        heroTag: null,
-        key: ValueKey('add-category-${type.name}'),
-        icon: const Icon(Icons.add),
-        label: const Text('Add'),
-        onPressed: () => showCategoryNameDialog(context, type: type),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.only(bottom: 96),
-        children: [
-          for (final c in active)
-            ListTile(
-              key: ValueKey('category-row-${c.id}'),
-              // A hairline closes each row, like every other ledger in the app.
-              shape: Border(
-                bottom: BorderSide(color: context.appColors.hairline),
-              ),
-              leading: CategoryTile(iconKey: c.icon),
-              // At large text a long single word would be cut mid-word, so it
-              // shrinks to fit; names of several words wrap as usual.
-              title: isLargeText(context) && !c.name.contains(' ')
-                  ? FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerLeft,
-                      child: Text(c.name),
-                    )
-                  : Text(c.name),
-              subtitle: c.isProtected ? const Text('Always available') : null,
-              // At large text three buttons beside the name leave it a few
-              // letters, so they become one menu.
-              trailing: isLargeText(context)
-                  ? PopupMenuButton<String>(
-                      key: ValueKey('category-menu-${c.id}'),
-                      tooltip: 'Actions for ${c.name}',
-                      onSelected: (action) => switch (action) {
-                        'edit' => showCategoryNameDialog(
-                          context,
-                          type: type,
-                          existing: c,
-                        ),
-                        'merge' => _merge(context, repo, c, [
-                          for (final other in active)
-                            if (other.id != c.id) other,
-                        ]),
-                        _ => _archive(context, repo, c),
-                      },
-                      itemBuilder: (_) => [
-                        const PopupMenuItem(value: 'edit', child: Text('Edit')),
-                        if (!c.isProtected && active.length > 1)
-                          const PopupMenuItem(
-                            value: 'merge',
-                            child: Text('Merge into another'),
-                          ),
-                        if (!c.isProtected)
-                          const PopupMenuItem(
-                            value: 'archive',
-                            child: Text('Archive'),
-                          ),
-                      ],
-                    )
-                  : Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        // "Other" can change its icon but not its name or
-                        // archive.
-                        IconButton(
-                          tooltip: 'Edit ${c.name}',
-                          icon: const Icon(Icons.edit_outlined),
-                          onPressed: () => showCategoryNameDialog(
-                            context,
-                            type: type,
-                            existing: c,
-                          ),
-                        ),
-                        if (!c.isProtected && active.length > 1)
-                          IconButton(
-                            key: ValueKey('merge-${c.id}'),
-                            tooltip: 'Merge ${c.name} into another',
-                            icon: const Icon(Icons.merge_type),
-                            onPressed: () => _merge(context, repo, c, [
-                              for (final other in active)
-                                if (other.id != c.id) other,
-                            ]),
-                          ),
-                        if (!c.isProtected)
-                          IconButton(
-                            tooltip: 'Archive ${c.name}',
-                            icon: const Icon(Icons.archive_outlined),
-                            onPressed: () => _archive(context, repo, c),
-                          ),
-                      ],
+      floatingActionButton: loaded.value == null
+          ? null
+          : FloatingActionButton.extended(
+              heroTag: null,
+              key: ValueKey('add-category-${type.name}'),
+              icon: const Icon(Icons.add),
+              label: const Text('Add'),
+              onPressed: () => showCategoryNameDialog(context, type: type),
+            ),
+      body: loaded.value == null
+          ? (loaded.hasError
+                ? EmptyState(
+                    key: const ValueKey('categories-error'),
+                    icon: Icons.error_outline,
+                    message: 'Could not load your categories.',
+                    actionLabel: 'Try again',
+                    onAction: () => ref.invalidate(allCategoriesProvider),
+                  )
+                : const Center(child: CircularProgressIndicator()))
+          : ListView(
+              padding: const EdgeInsets.only(bottom: 96),
+              children: [
+                for (final c in active)
+                  ListTile(
+                    key: ValueKey('category-row-${c.id}'),
+                    // A hairline closes each row, like every other ledger in the app.
+                    shape: Border(
+                      bottom: BorderSide(color: context.appColors.hairline),
                     ),
+                    leading: CategoryTile(iconKey: c.icon),
+                    // At large text a long single word would be cut mid-word, so it
+                    // shrinks to fit; names of several words wrap as usual.
+                    title: isLargeText(context) && !c.name.contains(' ')
+                        ? FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Text(c.name),
+                          )
+                        : Text(c.name),
+                    subtitle: c.isProtected
+                        ? const Text('Always available')
+                        : null,
+                    // At large text three buttons beside the name leave it a few
+                    // letters, so they become one menu.
+                    trailing: isLargeText(context)
+                        ? PopupMenuButton<String>(
+                            key: ValueKey('category-menu-${c.id}'),
+                            tooltip: 'Actions for ${c.name}',
+                            onSelected: (action) => switch (action) {
+                              'edit' => showCategoryNameDialog(
+                                context,
+                                type: type,
+                                existing: c,
+                              ),
+                              'merge' => _merge(context, repo, c, [
+                                for (final other in active)
+                                  if (other.id != c.id) other,
+                              ]),
+                              _ => _archive(context, repo, c),
+                            },
+                            itemBuilder: (_) => [
+                              const PopupMenuItem(
+                                value: 'edit',
+                                child: Text('Edit'),
+                              ),
+                              if (!c.isProtected && active.length > 1)
+                                const PopupMenuItem(
+                                  value: 'merge',
+                                  child: Text('Merge into another'),
+                                ),
+                              if (!c.isProtected)
+                                const PopupMenuItem(
+                                  value: 'archive',
+                                  child: Text('Archive'),
+                                ),
+                            ],
+                          )
+                        : Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              // "Other" can change its icon but not its name or
+                              // archive.
+                              IconButton(
+                                tooltip: 'Edit ${c.name}',
+                                icon: const Icon(Icons.edit_outlined),
+                                onPressed: () => showCategoryNameDialog(
+                                  context,
+                                  type: type,
+                                  existing: c,
+                                ),
+                              ),
+                              if (!c.isProtected && active.length > 1)
+                                IconButton(
+                                  key: ValueKey('merge-${c.id}'),
+                                  tooltip: 'Merge ${c.name} into another',
+                                  icon: const Icon(Icons.merge_type),
+                                  onPressed: () => _merge(context, repo, c, [
+                                    for (final other in active)
+                                      if (other.id != c.id) other,
+                                  ]),
+                                ),
+                              if (!c.isProtected)
+                                IconButton(
+                                  tooltip: 'Archive ${c.name}',
+                                  icon: const Icon(Icons.archive_outlined),
+                                  onPressed: () => _archive(context, repo, c),
+                                ),
+                            ],
+                          ),
+                  ),
+                if (archived.isNotEmpty) ...[
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 24, 16, 4),
+                    child: Text(
+                      'Archived',
+                      style: Theme.of(context).textTheme.labelLarge,
+                    ),
+                  ),
+                  for (final c in archived)
+                    ListTile(
+                      key: ValueKey('category-row-${c.id}'),
+                      // A hairline closes each row, like every other ledger in the app.
+                      shape: Border(
+                        bottom: BorderSide(color: context.appColors.hairline),
+                      ),
+                      leading: CategoryTile(iconKey: c.icon, archived: true),
+                      title: Text(c.name),
+                      trailing: IconButton(
+                        tooltip: 'Restore ${c.name}',
+                        icon: const Icon(Icons.unarchive_outlined),
+                        onPressed: () => repo.restore(c.id),
+                      ),
+                    ),
+                ],
+              ],
             ),
-          if (archived.isNotEmpty) ...[
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 24, 16, 4),
-              child: Text(
-                'Archived',
-                style: Theme.of(context).textTheme.labelLarge,
-              ),
-            ),
-            for (final c in archived)
-              ListTile(
-                key: ValueKey('category-row-${c.id}'),
-                // A hairline closes each row, like every other ledger in the app.
-                shape: Border(
-                  bottom: BorderSide(color: context.appColors.hairline),
-                ),
-                leading: CategoryTile(iconKey: c.icon, archived: true),
-                title: Text(c.name),
-                trailing: IconButton(
-                  tooltip: 'Restore ${c.name}',
-                  icon: const Icon(Icons.unarchive_outlined),
-                  onPressed: () => repo.restore(c.id),
-                ),
-              ),
-          ],
-        ],
-      ),
     );
   }
 

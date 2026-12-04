@@ -72,7 +72,7 @@ void main() {
     balance.addError(StateError('Read unavailable'));
     summary.addError(StateError('Read unavailable'));
     await settle(tester);
-    expect(find.text("Couldn't load balance."), findsOneWidget);
+    expect(find.text("Could not load balance."), findsOneWidget);
     expect(find.byKey(const ValueKey('balance')), findsNothing);
     expect(find.byKey(const ValueKey('row-received')), findsNothing);
     await disposeEnv(tester, env);
@@ -112,18 +112,18 @@ void main() {
       'spending',
       'recent transactions',
     ]) {
-      expect(find.text("Couldn't load $section."), findsOneWidget);
-      expect(find.text('Retry $section'), findsOneWidget);
+      expect(find.text("Could not load $section."), findsOneWidget);
     }
+    expect(find.text('Try again'), findsNWidgets(4));
     expect(find.byKey(const ValueKey('balance')), findsNothing);
     expect(find.byKey(const ValueKey('row-received')), findsNothing);
     expect(find.textContaining('private diagnostics'), findsNothing);
     failing = false;
-    await tester.tap(find.text('Retry balance'));
+    await tester.tap(find.text('Try again').first);
     await settle(tester);
     expect(find.byKey(const ValueKey('balance')), findsOneWidget);
-    expect(find.text("Couldn't load summary."), findsOneWidget);
-    expect(find.text("Couldn't load recent transactions."), findsOneWidget);
+    expect(find.text("Could not load summary."), findsOneWidget);
+    expect(find.text("Could not load recent transactions."), findsOneWidget);
     await disposeEnv(tester, env);
   });
 

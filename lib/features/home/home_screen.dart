@@ -316,15 +316,19 @@ class _ReadStatus extends StatelessWidget {
         Semantics(
           liveRegion: true,
           child: Text(
-            failed ? "Couldn't load $section." : 'Loading $section…',
+            failed ? 'Could not load $section.' : 'Loading $section…',
             style: Theme.of(context).textTheme.bodyMedium,
           ),
         ),
         if (failed)
-          TextButton.icon(
-            onPressed: onRetry,
-            icon: const Icon(Icons.refresh),
-            label: Text('Retry $section'),
+          Semantics(
+            label: 'Try again to load $section',
+            excludeSemantics: true,
+            child: TextButton.icon(
+              onPressed: onRetry,
+              icon: const Icon(Icons.refresh),
+              label: const Text('Try again'),
+            ),
           ),
       ],
     ),

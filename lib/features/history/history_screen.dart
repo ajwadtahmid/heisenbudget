@@ -288,7 +288,16 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                         ),
                         Expanded(
                           child: loaded == null
-                              ? const SizedBox.shrink()
+                              ? (page.hasError
+                                    ? EmptyState(
+                                        key: const ValueKey('history-error'),
+                                        icon: Icons.error_outline,
+                                        message: 'Could not load your history.',
+                                        actionLabel: 'Try again',
+                                        onAction: () =>
+                                            ref.invalidate(historyListProvider),
+                                      )
+                                    : const SizedBox.shrink())
                               : items.isEmpty
                               ? _emptyState(filter)
                               : _list(

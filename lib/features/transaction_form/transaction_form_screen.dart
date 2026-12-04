@@ -44,7 +44,9 @@ Future<void> showTransactionForm(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
-    showDragHandle: true,
+    // A drag down would close the sheet without the discard prompt: Close,
+    // Back and a tap outside all ask first.
+    enableDrag: false,
     builder: (_) => TransactionFormSheet(editId: editId, draft: draft),
   );
   // "Duplicate" closes the Edit sheet and opens a new one with its values.
@@ -171,6 +173,10 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
 
   Future<void> _askDiscard(bool didPop, Object? result) async {
     if (didPop) return;
+    if (await _confirmDiscard() && mounted) Navigator.of(context).pop();
+  }
+
+  Future<bool> _confirmDiscard() async {
     final discard = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -194,7 +200,7 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
         ],
       ),
     );
-    if (discard == true && mounted) Navigator.of(context).pop();
+    return discard == true;
   }
 
   @override
@@ -521,12 +527,14 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
     );
   }
 
-  void _onAction(_FormAction action) {
+  Future<void> _onAction(_FormAction action) async {
     final existing = widget.existing!;
     final draft = TransactionDraft.fromTransaction(existing);
     switch (action) {
       case _FormAction.duplicate:
-        Navigator.of(context).pop(draft);
+        // The copy starts from what was saved, so unsaved edits would be lost.
+        if (_dirty && !await _confirmDiscard()) return;
+        if (mounted) Navigator.of(context).pop(draft);
       case _FormAction.favorite:
         showFavoriteEditor(context, from: draft);
     }
@@ -666,7 +674,7 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 8, 0),
+              padding: const EdgeInsets.fromLTRB(16, 8, 8, 0),
               child: OverflowBar(
                 alignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -697,12 +705,11 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
                           icon: const Icon(Icons.delete_outline),
                           onPressed: _confirmDelete,
                         ),
-                      if (!_isEdit)
-                        IconButton(
-                          tooltip: 'Close',
-                          icon: const Icon(Icons.close),
-                          onPressed: () => Navigator.of(context).maybePop(),
-                        ),
+                      IconButton(
+                        tooltip: 'Close',
+                        icon: const Icon(Icons.close),
+                        onPressed: () => Navigator.of(context).maybePop(),
+                      ),
                     ],
                   ),
                 ],

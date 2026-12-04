@@ -67,6 +67,7 @@ class _EditorState extends ConsumerState<_Editor> {
   /// The date the user picked for the next transaction; null = unchanged.
   DateTime? _pickedNext;
   bool _busy = false;
+  String? _saveError;
 
   RecurringRuleRow get _rule => widget.rule;
 
@@ -105,7 +106,9 @@ class _EditorState extends ConsumerState<_Editor> {
   Future<void> _pickRepeat() async {
     final result = await showRepeatSheet(
       context,
-      start: _shownNext ?? ref.read(clockProvider),
+      start:
+          _shownNext ??
+          (_reanchor ? ref.read(clockProvider) : fromIsoDate(_rule.startDate)),
       current: _choice,
       allowNone: false,
     );
@@ -128,47 +131,69 @@ class _EditorState extends ConsumerState<_Editor> {
     }
   }
 
-  String? get _endError {
+  /// Whether Save re-anchors the rule: its schedule or next date changed.
+  bool get _reanchor =>
+      _choice.unit != _rule.unit ||
+      _choice.interval != _rule.interval ||
+      _pickedNext != null;
+
+  /// The date a changed schedule counts from. An ended rule has no next
+  /// date, so a new schedule starts today.
+  DateTime _newStart(DateTime today) => _shownNext ?? today;
+
+  String? _endError(DateTime today) {
     final end = _choice.end;
-    final start = _shownNext;
+    final start = _reanchor ? _newStart(today) : _shownNext;
     if (end != null && start != null && end.isBefore(start)) {
-      return 'The end date is before the next date.';
+      return _reanchor && _shownNext == null
+          ? 'The end date is before today. Change or clear it.'
+          : 'The end date is before the next date.';
     }
     return null;
   }
 
   Future<void> _save() async {
     if (_busy) return;
-    if (!_formKey.currentState!.validate() || _endError != null) {
+    final today = ref.read(clockProvider);
+    if (!_formKey.currentState!.validate() || _endError(today) != null) {
       setState(() {});
       return;
     }
-    setState(() => _busy = true);
+    setState(() {
+      _busy = true;
+      _saveError = null;
+    });
     final rule = _rule;
-    final today = ref.read(clockProvider);
-    final scheduleChanged =
-        _choice.unit != rule.unit || _choice.interval != rule.interval;
-    final reanchor = scheduleChanged || _pickedNext != null;
-    final start = reanchor
-        ? (_shownNext ?? today)
-        : fromIsoDate(rule.startDate);
-    await ref
-        .read(recurringRepositoryProvider)
-        .update(
-          rule.id,
-          RecurringInput(
-            amountCents: parseMoney(_amount.text).cents!,
-            type: rule.type,
-            categoryId: _categoryId,
-            note: _note.text,
-            title: _title.text,
-            unit: _choice.unit,
-            interval: _choice.interval,
-            start: start,
-            end: _choice.end,
-          ),
-          reanchor: reanchor,
-        );
+    final reanchor = _reanchor;
+    final start = reanchor ? _newStart(today) : fromIsoDate(rule.startDate);
+    try {
+      await ref
+          .read(recurringRepositoryProvider)
+          .update(
+            rule.id,
+            RecurringInput(
+              amountCents: parseMoney(_amount.text).cents!,
+              type: rule.type,
+              categoryId: _categoryId,
+              note: _note.text,
+              title: _title.text,
+              unit: _choice.unit,
+              interval: _choice.interval,
+              start: start,
+              end: _choice.end,
+            ),
+            reanchor: reanchor,
+          );
+    } catch (_) {
+      // Nothing was saved. Stay open so what was typed is kept.
+      if (mounted) {
+        setState(() {
+          _busy = false;
+          _saveError = 'Could not save this repeating transaction. Try again.';
+        });
+      }
+      return;
+    }
     // A next date of today (or earlier) is due straight away.
     if (reanchor) await runRecurringCatchUp(ref);
     if (mounted) Navigator.of(context).pop();
@@ -240,7 +265,10 @@ class _EditorState extends ConsumerState<_Editor> {
     final recurrence = Recurrence(
       unit: _choice.unit,
       interval: _choice.interval,
-      start: next ?? ref.watch(clockProvider),
+      // An ended rule's schedule reads from its own start until it changes.
+      start:
+          next ??
+          (_reanchor ? ref.watch(clockProvider) : fromIsoDate(rule.startDate)),
       end: _choice.end,
     );
     final end = _choice.end;
@@ -349,9 +377,9 @@ class _EditorState extends ConsumerState<_Editor> {
               ),
               onTap: _pickRepeat,
             ),
-            if (_endError != null)
+            if (_endError(ref.watch(clockProvider)) case final message?)
               Text(
-                _endError!,
+                message,
                 key: const ValueKey('rule-end-error'),
                 style: theme.textTheme.bodySmall?.copyWith(color: c.error),
               ),
@@ -393,6 +421,14 @@ class _EditorState extends ConsumerState<_Editor> {
               ],
             ),
             const SizedBox(height: Gap.l),
+            if (_saveError != null) ...[
+              Text(
+                _saveError!,
+                key: const ValueKey('rule-save-error'),
+                style: theme.textTheme.bodySmall?.copyWith(color: c.error),
+              ),
+              const SizedBox(height: Gap.s),
+            ],
             FilledButton(
               key: const ValueKey('rule-save'),
               onPressed: _busy ? null : _save,
