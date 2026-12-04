@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/constants.dart';
-import '../../core/design/text_scale.dart';
 import '../../core/formatters.dart';
 import '../../core/money_parser.dart';
 import '../../core/theme.dart';
@@ -12,6 +11,8 @@ import '../../domain/iso_date.dart';
 import '../../providers/goal_providers.dart';
 import '../../providers/period_providers.dart';
 import '../../providers/settings_providers.dart';
+import '../shared/amount_field.dart';
+import '../shared/sheet_header.dart';
 
 /// Puts money into a goal, or (with [takeOut]) takes some out, on a day.
 Future<void> showGoalEntrySheet(
@@ -115,72 +116,33 @@ class _GoalEntrySheetState extends ConsumerState<_GoalEntrySheet> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 8, 0),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    '$title · ${widget.view.goal.name}',
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.titleLarge,
-                  ),
-                ),
-                IconButton(
-                  tooltip: 'Close',
-                  icon: const Icon(Icons.close),
-                  onPressed: () => Navigator.of(context).pop(),
-                ),
-              ],
-            ),
-          ),
+          SheetHeader(title: '$title · ${widget.view.goal.name}', maxLines: 2),
           Flexible(
             child: Form(
               key: _formKey,
               child: ListView(
                 shrinkWrap: true,
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                padding: sheetBodyPadding,
                 children: [
-                  ClampedTextScale(
-                    child: TextFormField(
-                      key: const ValueKey('goal-entry-amount'),
-                      controller: _amount,
-                      autofocus: true,
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
-                      ),
-                      inputFormatters: [
-                        FilteringTextInputFormatter.allow(RegExp(r'[0-9.,\s]')),
-                      ],
-                      style: monoText(
-                        size: 28,
-                        weight: FontWeight.w600,
-                        color: c.text,
-                      ),
-                      decoration: InputDecoration(
-                        labelText: 'Amount',
-                        helperText: widget.takeOut
-                            ? 'Up to ${formatMoney(saved, symbol)}, what is in it'
-                            : null,
-                        prefixText: '$symbol ',
-                        prefixStyle: monoText(
-                          size: 28,
-                          weight: FontWeight.w500,
-                          color: c.dim,
-                        ),
-                      ),
-                      validator: (v) {
-                        final r = parseMoney(v ?? '');
-                        if (!r.isValid) return r.error;
-                        if (r.cents! > maxAmountCents) return errorTooLarge;
-                        if (widget.takeOut && r.cents! > saved) {
-                          return 'There is not that much in this goal';
-                        }
-                        return null;
-                      },
-                      onFieldSubmitted: (_) => _save(),
-                    ),
+                  AmountField(
+                    fieldKey: const ValueKey('goal-entry-amount'),
+                    controller: _amount,
+                    autofocus: true,
+                    symbol: symbol,
+                    labelText: 'Amount',
+                    helperText: widget.takeOut
+                        ? 'Up to ${formatMoney(saved, symbol)}, what is in it'
+                        : null,
+                    validator: (v) {
+                      final r = parseMoney(v ?? '');
+                      if (!r.isValid) return r.error;
+                      if (r.cents! > maxAmountCents) return errorTooLarge;
+                      if (widget.takeOut && r.cents! > saved) {
+                        return 'There is not that much in this goal';
+                      }
+                      return null;
+                    },
+                    onSubmitted: (_) => _save(),
                   ),
                   const SizedBox(height: Gap.m),
                   Align(

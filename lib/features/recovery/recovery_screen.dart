@@ -7,6 +7,7 @@ import '../../core/theme.dart';
 import '../../core/error_handling.dart';
 import '../../data/backup/backup_data.dart';
 import '../../data/database/database_opener.dart';
+import '../shared/confirm_dialog.dart';
 
 /// Shown instead of the app when its data cannot be opened (a failed update,
 /// a damaged file, or a file from a newer version). Nothing is deleted unless
@@ -73,33 +74,15 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
     required String action,
     bool destructive = false,
   }) async {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        scrollable: true,
-        title: Text(title),
-        content: Text(body),
-        actions: [
-          TextButton(
-            key: const ValueKey('recovery-cancel'),
-            onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            key: const ValueKey('recovery-confirm'),
-            style: destructive
-                ? FilledButton.styleFrom(
-                    backgroundColor: Theme.of(context).colorScheme.error,
-                    foregroundColor: Theme.of(context).colorScheme.onError,
-                  )
-                : null,
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(action),
-          ),
-        ],
-      ),
+    return confirmAction(
+      context,
+      title: title,
+      body: body,
+      action: action,
+      confirmKey: const ValueKey('recovery-confirm'),
+      cancelKey: const ValueKey('recovery-cancel'),
+      destructive: destructive,
     );
-    return ok == true;
   }
 
   Future<void> _restoreCopy() async {

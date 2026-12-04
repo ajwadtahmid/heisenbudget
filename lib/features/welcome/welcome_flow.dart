@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/design/text_scale.dart';
@@ -8,6 +7,7 @@ import '../../core/theme.dart';
 import '../../providers/settings_providers.dart';
 import '../shared/app_logo.dart';
 import '../shared/appearance_pickers.dart';
+import '../shared/amount_field.dart';
 
 /// First-run tour, three short steps. Everything chosen here applies at once
 /// (the app restyles behind it) and can be changed later in Settings. Skip is
@@ -219,46 +219,21 @@ class _WelcomeFlowState extends ConsumerState<WelcomeFlow> {
                             openingIntro,
                             const SizedBox(height: Gap.xl),
                           ],
-                          ClampedTextScale(
-                            child: TextField(
-                              key: const ValueKey('opening-field'),
-                              controller: _opening,
-                              keyboardType:
-                                  const TextInputType.numberWithOptions(
-                                    decimal: true,
-                                    signed: true,
-                                  ),
-                              inputFormatters: [
-                                FilteringTextInputFormatter.allow(
-                                  RegExp(r'[0-9.,\s-]'),
-                                ),
-                              ],
-                              style: monoText(
-                                size: 32,
-                                weight: FontWeight.w600,
-                              ),
-                              decoration: InputDecoration(
-                                labelText: 'Amount (optional)',
-                                floatingLabelBehavior:
-                                    FloatingLabelBehavior.always,
-                                prefixText: '${settings.currencySymbol} ',
-                                prefixStyle: monoText(
-                                  size: 32,
-                                  weight: FontWeight.w500,
-                                  color: c.dim,
-                                ),
-                                errorText: _openingError,
-                                contentPadding: const EdgeInsets.symmetric(
-                                  horizontal: 16,
-                                  vertical: 18,
-                                ),
-                              ),
-                              onChanged: (_) {
-                                if (_openingError != null) {
-                                  setState(() => _openingError = null);
-                                }
-                              },
-                            ),
+                          AmountField(
+                            fieldKey: const ValueKey('opening-field'),
+                            controller: _opening,
+                            symbol: settings.currencySymbol,
+                            labelText: 'Amount (optional)',
+                            size: 32,
+                            signed: true,
+                            form: false,
+                            alwaysShowLabel: true,
+                            errorText: _openingError,
+                            onChanged: (_) {
+                              if (_openingError != null) {
+                                setState(() => _openingError = null);
+                              }
+                            },
                           ),
                           if (large) ...[
                             const SizedBox(height: Gap.m),

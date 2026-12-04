@@ -12,6 +12,11 @@ class MoneyParseResult {
   bool get isValid => cents != null;
 }
 
+/// The characters an amount field lets through; [parseMoney] still decides
+/// what they mean. The signed form is for a balance that can be negative.
+final amountInputPattern = RegExp(r'[0-9.,\s]');
+final signedAmountInputPattern = RegExp(r'[0-9.,\s-]');
+
 const errorEmptyAmount = 'Enter an amount';
 const errorInvalidAmount = 'Enter a valid amount';
 const errorNotPositive = 'Amount must be greater than zero';

@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
 
 import '../../core/formatters.dart';
 import '../../core/money_parser.dart';
 import '../../core/theme.dart';
+import './amount_field.dart';
 
 /// Asks for the money you already had when you started. May be negative (you
 /// started in debt) or zero. Returns the amount in cents, or null on cancel.
@@ -71,24 +71,17 @@ class _OpeningBalanceDialogState extends State<_OpeningBalanceDialog> {
             style: Theme.of(context).textTheme.bodySmall,
           ),
           const SizedBox(height: Gap.l),
-          TextField(
-            key: const ValueKey('opening-balance-field'),
+          AmountField(
+            fieldKey: const ValueKey('opening-balance-field'),
             controller: _controller,
             autofocus: true,
-            keyboardType: const TextInputType.numberWithOptions(
-              decimal: true,
-              signed: true,
-            ),
-            inputFormatters: [
-              FilteringTextInputFormatter.allow(RegExp(r'[0-9.,\s-]')),
-            ],
-            style: monoText(size: 22, weight: FontWeight.w600),
-            decoration: InputDecoration(
-              labelText: 'Amount',
-              floatingLabelBehavior: FloatingLabelBehavior.always,
-              prefixText: '${widget.symbol} ',
-              errorText: _error,
-            ),
+            symbol: widget.symbol,
+            labelText: 'Amount',
+            size: 22,
+            signed: true,
+            form: false,
+            alwaysShowLabel: true,
+            errorText: _error,
             onSubmitted: (_) => _save(),
           ),
         ],

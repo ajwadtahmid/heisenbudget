@@ -11,6 +11,7 @@ import '../../providers/settings_providers.dart';
 import '../favorites/favorite_editor.dart';
 import '../shared/category_tile.dart';
 import '../shared/empty_state.dart';
+import '../shared/confirm_dialog.dart';
 
 /// The favorites list: reorder with the handles, edit or delete each one.
 /// New favorites are made from a transaction ("Save as favorite").
@@ -29,28 +30,17 @@ class FavoritesScreen extends ConsumerWidget {
         categories.where((cat) => cat.id == f.categoryId).firstOrNull;
 
     Future<void> confirmDelete(FavoriteRow favorite) async {
-      final ok = await showDialog<bool>(
-        context: context,
-        builder: (dialogContext) => AlertDialog(
-          title: Text('Delete “${favorite.label}”?'),
-          content: const Text(
+      final ok = await confirmAction(
+        context,
+        title: 'Delete “${favorite.label}”?',
+        body:
             'It leaves the Quick add row. Transactions you logged with it '
             'stay in History.',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: const Text('Cancel'),
-            ),
-            FilledButton(
-              key: const ValueKey('favorite-delete-confirm'),
-              onPressed: () => Navigator.of(dialogContext).pop(true),
-              child: const Text('Delete'),
-            ),
-          ],
-        ),
+        action: 'Delete',
+        confirmKey: const ValueKey('favorite-delete-confirm'),
+        destructive: true,
       );
-      if (ok == true) {
+      if (ok) {
         await ref.read(favoriteRepositoryProvider).delete(favorite.id);
       }
     }

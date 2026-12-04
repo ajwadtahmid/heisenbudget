@@ -11,6 +11,7 @@ import '../../domain/iso_date.dart';
 import '../../providers/goal_providers.dart';
 import '../../providers/settings_providers.dart';
 import '../shared/category_tile.dart';
+import '../shared/confirm_dialog.dart';
 import 'goal_entry_sheet.dart';
 import 'goal_sheet.dart';
 import 'goal_text.dart';
@@ -35,25 +36,15 @@ class GoalDetailScreen extends ConsumerWidget {
     WidgetRef ref,
     int entryId,
   ) async {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Remove this entry?'),
-        content: const Text('What is in the goal changes by that amount.'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            key: const ValueKey('goal-entry-remove-confirm'),
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Remove'),
-          ),
-        ],
-      ),
+    final ok = await confirmAction(
+      context,
+      title: 'Remove this entry?',
+      body: 'What is in the goal changes by that amount.',
+      action: 'Remove',
+      confirmKey: const ValueKey('goal-entry-remove-confirm'),
+      destructive: true,
     );
-    if (ok != true || !context.mounted) return;
+    if (!ok || !context.mounted) return;
     final messenger = ScaffoldMessenger.of(context);
     try {
       await ref.read(goalRepositoryProvider).deleteEntry(entryId);

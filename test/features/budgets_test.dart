@@ -1297,7 +1297,10 @@ void main() {
       await settle(tester);
 
       final food = await catId(tester, env, 'Food');
-      await tester.enterText(find.byKey(ValueKey('setup-amount-$food')), 'abc');
+      await tester.enterText(
+        find.byKey(ValueKey('setup-amount-$food')),
+        '1.2.3',
+      );
       await tester.pump();
       await tester.tap(find.byKey(const ValueKey('setup-save')));
       await settle(tester);

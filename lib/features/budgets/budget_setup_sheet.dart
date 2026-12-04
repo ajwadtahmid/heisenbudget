@@ -13,6 +13,7 @@ import '../../providers/database_providers.dart';
 import '../../providers/period_providers.dart';
 import '../../providers/settings_providers.dart';
 import '../shared/category_tile.dart';
+import '../shared/amount_field.dart';
 
 /// Sets a monthly limit on several categories in one go. Each category that
 /// has spending in the last three months starts ticked, with the average of
@@ -241,27 +242,24 @@ class _BudgetSetupState extends ConsumerState<_BudgetSetup> {
     // At large text the name column beside a fixed amount field is a few
     // letters wide, so the field goes under the name instead.
     final stacked = isLargeText(context);
-    final amount = ClampedTextScale(
-      child: TextField(
-        key: ValueKey('setup-amount-$id'),
-        controller: _amounts[id],
-        keyboardType: const TextInputType.numberWithOptions(decimal: true),
-        decoration: InputDecoration(
-          prefixText: symbol,
-          hintText: 'Amount',
-          errorText: _errors[id],
-          errorMaxLines: 2,
-          isDense: true,
-        ),
-        onChanged: (text) {
-          // Typing an amount means the person wants the limit.
-          if (text.trim().isNotEmpty && !_ticked.contains(id)) {
-            _toggle(id, true);
-          } else if (_errors.containsKey(id)) {
-            setState(() => _errors.remove(id));
-          }
-        },
-      ),
+    final amount = AmountField(
+      fieldKey: ValueKey('setup-amount-$id'),
+      controller: _amounts[id]!,
+      symbol: symbol,
+      hintText: 'Amount',
+      size: 14,
+      form: false,
+      dense: true,
+      errorText: _errors[id],
+      errorMaxLines: 2,
+      onChanged: (text) {
+        // Typing an amount means the person wants the limit.
+        if (text.trim().isNotEmpty && !_ticked.contains(id)) {
+          _toggle(id, true);
+        } else if (_errors.containsKey(id)) {
+          setState(() => _errors.remove(id));
+        }
+      },
     );
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: Gap.xs),

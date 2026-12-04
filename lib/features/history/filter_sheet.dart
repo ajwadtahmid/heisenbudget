@@ -15,6 +15,7 @@ import '../../providers/period_providers.dart';
 import '../../providers/settings_providers.dart';
 import '../../providers/transaction_providers.dart';
 import '../shared/period_selector.dart';
+import '../shared/amount_field.dart';
 
 Future<void> showFilterSheet(BuildContext context) {
   return showModalBottomSheet<void>(
@@ -313,16 +314,15 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
 
   Widget _amountField(String key, String label, TextEditingController c) {
     final error = key == 'amount-min' ? _minError : _maxError;
-    return TextField(
-      key: ValueKey(key),
+    return AmountField(
+      fieldKey: ValueKey(key),
       controller: c,
-      keyboardType: const TextInputType.numberWithOptions(decimal: true),
-      decoration: InputDecoration(
-        labelText: label,
-        prefixText: '${ref.watch(settingsProvider).currencySymbol} ',
-        errorText: error,
-        errorMaxLines: 2,
-      ),
+      symbol: ref.watch(settingsProvider.select((s) => s.currencySymbol)),
+      labelText: label,
+      size: 16,
+      form: false,
+      errorText: error,
+      errorMaxLines: 2,
       onChanged: (_) => _amountChanged(),
     );
   }

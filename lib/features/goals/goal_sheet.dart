@@ -1,10 +1,8 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/category_icons.dart';
 import '../../core/constants.dart';
-import '../../core/design/text_scale.dart';
 import '../../core/formatters.dart';
 import '../../core/money_parser.dart';
 import '../../core/theme.dart';
@@ -15,6 +13,9 @@ import '../../providers/period_providers.dart';
 import '../../providers/settings_providers.dart';
 import '../shared/category_tile.dart';
 import '../shared/icon_picker.dart';
+import '../shared/amount_field.dart';
+import '../shared/confirm_dialog.dart';
+import '../shared/sheet_header.dart';
 
 /// Opens the goal sheet: a new goal, or [existing] to change or delete it.
 /// Returns true when the goal was deleted.
@@ -150,28 +151,17 @@ class _GoalSheetState extends ConsumerState<_GoalSheet> {
 
   Future<void> _delete() async {
     final goal = widget.existing!.goal;
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text('Delete “${goal.name}”?'),
-        content: const Text(
+    final ok = await confirmAction(
+      context,
+      title: 'Delete “${goal.name}”?',
+      body:
           'The goal and everything you put into it are removed. Your '
           'transactions and balance are not affected.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            key: const ValueKey('goal-delete-confirm'),
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Delete'),
-          ),
-        ],
-      ),
+      action: 'Delete',
+      confirmKey: const ValueKey('goal-delete-confirm'),
+      destructive: true,
     );
-    if (ok != true || !mounted) return;
+    if (!ok || !mounted) return;
     await ref.read(goalRepositoryProvider).delete(goal.id);
     if (mounted) Navigator.of(context).pop(true);
   }
@@ -187,30 +177,16 @@ class _GoalSheetState extends ConsumerState<_GoalSheet> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 8, 0),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    _isNew ? 'New goal' : 'Edit goal',
-                    style: theme.textTheme.titleLarge,
-                  ),
-                ),
-                IconButton(
-                  tooltip: 'Close',
-                  icon: const Icon(Icons.close),
-                  onPressed: () => Navigator.of(context).pop(false),
-                ),
-              ],
-            ),
+          SheetHeader(
+            title: _isNew ? 'New goal' : 'Edit goal',
+            onClose: () => Navigator.of(context).pop(false),
           ),
           Flexible(
             child: Form(
               key: _formKey,
               child: ListView(
                 shrinkWrap: true,
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                padding: sheetBodyPadding,
                 children: [
                   TextFormField(
                     key: const ValueKey('goal-name'),
@@ -225,36 +201,16 @@ class _GoalSheetState extends ConsumerState<_GoalSheet> {
                         (v == null || v.trim().isEmpty) ? 'Enter a name' : null,
                   ),
                   const SizedBox(height: Gap.m),
-                  ClampedTextScale(
-                    child: TextFormField(
-                      key: const ValueKey('goal-target'),
-                      controller: _target,
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
-                      ),
-                      inputFormatters: [
-                        FilteringTextInputFormatter.allow(RegExp(r'[0-9.,\s]')),
-                      ],
-                      style: monoText(
-                        size: 28,
-                        weight: FontWeight.w600,
-                        color: c.text,
-                      ),
-                      decoration: InputDecoration(
-                        labelText: 'Target',
-                        prefixText: '$symbol ',
-                        prefixStyle: monoText(
-                          size: 28,
-                          weight: FontWeight.w500,
-                          color: c.dim,
-                        ),
-                      ),
-                      validator: (v) {
-                        final r = parseMoney(v ?? '');
-                        if (!r.isValid) return r.error;
-                        return r.cents! > maxAmountCents ? errorTooLarge : null;
-                      },
-                    ),
+                  AmountField(
+                    fieldKey: const ValueKey('goal-target'),
+                    controller: _target,
+                    symbol: symbol,
+                    labelText: 'Target',
+                    validator: (v) {
+                      final r = parseMoney(v ?? '');
+                      if (!r.isValid) return r.error;
+                      return r.cents! > maxAmountCents ? errorTooLarge : null;
+                    },
                   ),
                   const SizedBox(height: Gap.l),
                   OverflowBar(

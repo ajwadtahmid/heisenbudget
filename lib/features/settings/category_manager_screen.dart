@@ -11,6 +11,7 @@ import '../../providers/database_providers.dart';
 import '../shared/category_tile.dart';
 import '../shared/empty_state.dart';
 import '../transaction_form/new_category_dialog.dart';
+import '../shared/confirm_dialog.dart';
 
 /// Add, rename, archive and restore categories. Two tabs: Expense, Income.
 class CategoryManagerScreen extends StatelessWidget {
@@ -226,30 +227,19 @@ class _CategoryList extends ConsumerWidget {
       ),
     );
     if (into == null || !context.mounted) return;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text('Merge into “${into.name}”?'),
-        content: Text(
+    final confirmed = await confirmAction(
+      context,
+      title: 'Merge into “${into.name}”?',
+      body:
           'Every transaction, repeating transaction and favorite in '
           '“${from.name}” moves to “${into.name}”, and “${from.name}” is '
           'archived. A budget limit moves too, unless “${into.name}” already '
           'has its own. This cannot be undone.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            key: const ValueKey('merge-confirm'),
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Merge'),
-          ),
-        ],
-      ),
+      action: 'Merge',
+      confirmKey: const ValueKey('merge-confirm'),
+      destructive: true,
     );
-    if (confirmed != true) return;
+    if (!confirmed) return;
     try {
       final moved = await repo.merge(fromId: from.id, intoId: into.id);
       messenger

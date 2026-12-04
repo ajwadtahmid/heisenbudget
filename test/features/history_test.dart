@@ -838,7 +838,7 @@ void main() {
       await pumpHistory(tester, env);
       await openFilterSheet(tester);
 
-      await enter(tester, 'amount-min', 'abc');
+      await enter(tester, 'amount-min', '1.2.3');
       expect(find.text('Enter a valid amount'), findsOneWidget);
       expect(amount('-\$10.00'), findsOneWidget, reason: 'not applied');
 

@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/category_icons.dart';
 import '../../core/constants.dart';
-import '../../core/design/text_scale.dart';
 import '../../core/formatters.dart';
 import '../../core/theme.dart';
 import '../../core/money_parser.dart';
@@ -30,6 +29,9 @@ import '../budgets/budget_nudge.dart';
 import '../favorites/favorite_chip.dart';
 import '../favorites/favorite_editor.dart';
 import '../favorites/quick_log.dart';
+import '../shared/amount_field.dart';
+import '../shared/confirm_dialog.dart';
+import '../shared/sheet_header.dart';
 import 'new_category_dialog.dart';
 import 'transaction_draft.dart';
 import 'repeat_sheet.dart';
@@ -178,30 +180,17 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
   }
 
   Future<bool> _confirmDiscard() async {
-    final discard = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(_isEdit ? 'Discard your changes?' : 'Discard this entry?'),
-        content: Text(
-          _isEdit
-              ? 'The transaction stays as it was saved.'
-              : 'What you typed will not be saved.',
-        ),
-        actions: [
-          TextButton(
-            key: const ValueKey('keep-editing'),
-            onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Keep editing'),
-          ),
-          FilledButton(
-            key: const ValueKey('discard-entry'),
-            onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Discard'),
-          ),
-        ],
-      ),
+    return confirmAction(
+      context,
+      title: _isEdit ? 'Discard your changes?' : 'Discard this entry?',
+      body: _isEdit
+          ? 'The transaction stays as it was saved.'
+          : 'What you typed will not be saved.',
+      action: 'Discard',
+      confirmKey: const ValueKey('discard-entry'),
+      cancelKey: const ValueKey('keep-editing'),
+      cancelLabel: 'Keep editing',
     );
-    return discard == true;
   }
 
   @override
@@ -703,7 +692,7 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
                 key: _formKey,
                 child: ListView(
                   shrinkWrap: true,
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                  padding: sheetBodyPadding,
                   children: [
                     _quickAddRow(context, all),
                     SegmentedButton<TransactionType>(
@@ -723,42 +712,15 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
                       onSelectionChanged: (s) => _setType(s.first),
                     ),
                     const SizedBox(height: 16),
-                    ClampedTextScale(
-                      child: TextFormField(
-                        key: const ValueKey('amount-field'),
-                        controller: _amount,
-                        focusNode: _amountFocus,
-                        autofocus: !_isEdit,
-                        keyboardType: const TextInputType.numberWithOptions(
-                          decimal: true,
-                        ),
-                        inputFormatters: [
-                          FilteringTextInputFormatter.allow(
-                            RegExp(r'[0-9.,\s]'),
-                          ),
-                        ],
-                        // The thing being measured: a large mono readout.
-                        style: monoText(
-                          size: 32,
-                          weight: FontWeight.w600,
-                          color: context.appColors.text,
-                        ),
-                        cursorHeight: 30,
-                        decoration: InputDecoration(
-                          labelText: 'Amount',
-                          prefixText: '$symbol ',
-                          prefixStyle: monoText(
-                            size: 32,
-                            weight: FontWeight.w500,
-                            color: context.appColors.dim,
-                          ),
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 18,
-                          ),
-                        ),
-                        validator: (value) => parseMoney(value ?? '').error,
-                      ),
+                    AmountField(
+                      fieldKey: const ValueKey('amount-field'),
+                      controller: _amount,
+                      focusNode: _amountFocus,
+                      autofocus: !_isEdit,
+                      symbol: symbol,
+                      labelText: 'Amount',
+                      size: 32,
+                      validator: (value) => parseMoney(value ?? '').error,
                     ),
                     const SizedBox(height: 16),
                     TextFormField(

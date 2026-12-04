@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/design/text_scale.dart';
 import '../../core/formatters.dart';
 import '../../core/money_parser.dart';
 import '../../core/theme.dart';
@@ -15,6 +14,8 @@ import '../../providers/database_providers.dart';
 import '../../providers/period_providers.dart';
 import '../../providers/recurring_providers.dart';
 import '../../providers/settings_providers.dart';
+import '../shared/amount_field.dart';
+import '../shared/sheet_header.dart';
 
 /// Sets, changes or stops a budget for [categoryId] (null = all spending).
 ///
@@ -437,34 +438,19 @@ class _BudgetEditorState extends ConsumerState<_BudgetEditor> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 8, 0),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    widget.copyFrom != null && isNew
-                        ? 'Copy forward'
-                        : isNew
-                        ? 'Set a limit'
-                        : 'Change the limit',
-                    style: theme.textTheme.titleLarge,
-                  ),
-                ),
-                IconButton(
-                  tooltip: 'Close',
-                  icon: const Icon(Icons.close),
-                  onPressed: () => Navigator.of(context).pop(),
-                ),
-              ],
-            ),
+          SheetHeader(
+            title: widget.copyFrom != null && isNew
+                ? 'Copy forward'
+                : isNew
+                ? 'Set a limit'
+                : 'Change the limit',
           ),
           Flexible(
             child: Form(
               key: _formKey,
               child: ListView(
                 shrinkWrap: true,
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                padding: sheetBodyPadding,
                 children: [
                   if (_canPickCategory)
                     _categoryPicker()
@@ -483,33 +469,13 @@ class _BudgetEditorState extends ConsumerState<_BudgetEditor> {
                     ),
                   ],
                   const SizedBox(height: Gap.m),
-                  ClampedTextScale(
-                    child: TextFormField(
-                      key: const ValueKey('budget-amount'),
-                      controller: _amount,
-                      autofocus: true,
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
-                      ),
-                      inputFormatters: [
-                        FilteringTextInputFormatter.allow(RegExp(r'[0-9.,\s]')),
-                      ],
-                      style: monoText(
-                        size: 28,
-                        weight: FontWeight.w600,
-                        color: c.text,
-                      ),
-                      decoration: InputDecoration(
-                        labelText: 'Limit',
-                        prefixText: '$symbol ',
-                        prefixStyle: monoText(
-                          size: 28,
-                          weight: FontWeight.w500,
-                          color: c.dim,
-                        ),
-                      ),
-                      validator: (v) => parseMoney(v ?? '').error,
-                    ),
+                  AmountField(
+                    fieldKey: const ValueKey('budget-amount'),
+                    controller: _amount,
+                    autofocus: true,
+                    symbol: symbol,
+                    labelText: 'Limit',
+                    validator: (v) => parseMoney(v ?? '').error,
                   ),
                   const SizedBox(height: Gap.l),
                   Text('Per', style: theme.textTheme.labelLarge),

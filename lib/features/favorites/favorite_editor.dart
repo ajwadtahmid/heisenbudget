@@ -1,10 +1,8 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/category_icons.dart';
 import '../../core/constants.dart';
-import '../../core/design/text_scale.dart';
 import '../../core/formatters.dart';
 import '../../core/money_parser.dart';
 import '../../core/theme.dart';
@@ -16,6 +14,8 @@ import '../../providers/favorite_providers.dart';
 import '../../providers/recurring_providers.dart';
 import '../../providers/settings_providers.dart';
 import '../transaction_form/transaction_draft.dart';
+import '../shared/amount_field.dart';
+import '../shared/sheet_header.dart';
 
 /// Opens the favorite editor. Give [from] to save a transaction's values as a
 /// new favorite, or [existing] to change one.
@@ -189,30 +189,13 @@ class _FavoriteEditorState extends ConsumerState<_FavoriteEditor> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 8, 0),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    _isNew ? 'Save as favorite' : 'Edit favorite',
-                    style: theme.textTheme.titleLarge,
-                  ),
-                ),
-                IconButton(
-                  tooltip: 'Close',
-                  icon: const Icon(Icons.close),
-                  onPressed: () => Navigator.of(context).pop(),
-                ),
-              ],
-            ),
-          ),
+          SheetHeader(title: _isNew ? 'Save as favorite' : 'Edit favorite'),
           Flexible(
             child: Form(
               key: _formKey,
               child: ListView(
                 shrinkWrap: true,
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                padding: sheetBodyPadding,
                 children: [
                   Text(
                     _type == TransactionType.income ? 'Income' : 'Expense',
@@ -230,37 +213,17 @@ class _FavoriteEditorState extends ConsumerState<_FavoriteEditor> {
                     ),
                   ),
                   const SizedBox(height: Gap.m),
-                  ClampedTextScale(
-                    child: TextFormField(
-                      key: const ValueKey('favorite-amount'),
-                      controller: _amount,
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
-                      ),
-                      inputFormatters: [
-                        FilteringTextInputFormatter.allow(RegExp(r'[0-9.,\s]')),
-                      ],
-                      style: monoText(
-                        size: 28,
-                        weight: FontWeight.w600,
-                        color: c.text,
-                      ),
-                      decoration: InputDecoration(
-                        labelText: 'Amount (optional)',
-                        helperText: 'Leave empty to enter it each time',
-                        prefixText: '$symbol ',
-                        prefixStyle: monoText(
-                          size: 28,
-                          weight: FontWeight.w500,
-                          color: c.dim,
-                        ),
-                      ),
-                      // Empty is fine (a variable amount); anything typed
-                      // must be a real amount.
-                      validator: (v) => (v == null || v.trim().isEmpty)
-                          ? null
-                          : parseMoney(v).error,
-                    ),
+                  AmountField(
+                    fieldKey: const ValueKey('favorite-amount'),
+                    controller: _amount,
+                    symbol: symbol,
+                    labelText: 'Amount (optional)',
+                    helperText: 'Leave empty to enter it each time',
+                    // Empty is fine (a variable amount); anything typed
+                    // must be a real amount.
+                    validator: (v) => (v == null || v.trim().isEmpty)
+                        ? null
+                        : parseMoney(v).error,
                   ),
                   const SizedBox(height: Gap.l),
                   Text('Category', style: theme.textTheme.labelLarge),
