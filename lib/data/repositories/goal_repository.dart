@@ -5,6 +5,8 @@ import '../../domain/iso_date.dart';
 import '../database/app_database.dart';
 
 /// Thrown when adding a goal beyond [maxActiveGoals] that are not yet reached.
+/// Only adding is limited: raising a target or taking money out may bring a
+/// reached goal back over the cap, and then adding waits for room.
 class GoalLimitException implements Exception {
   const GoalLimitException();
 

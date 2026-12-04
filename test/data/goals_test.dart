@@ -160,6 +160,33 @@ void main() {
       },
     );
 
+    test(
+      'the cap only stops adding: a reached goal can come back over it',
+      () async {
+        final ids = <int>[];
+        for (var i = 0; i < maxActiveGoals; i++) {
+          ids.add(await repo.add(input(name: 'Goal $i')));
+        }
+        await repo.addEntry(ids[0], cents: 100000, date: d(2026, 10, 27));
+        await repo.addEntry(ids[1], cents: 100000, date: d(2026, 10, 27));
+        await repo.add(input(name: 'Extra 1'));
+        await repo.add(input(name: 'Extra 2'));
+        expect(() => repo.add(input()), throwsA(isA<GoalLimitException>()));
+
+        // A higher target and a take-out each bring a goal back, over the cap.
+        await repo.update(ids[0], input(name: 'Goal 0', target: 200000));
+        await repo.addEntry(ids[1], cents: -50000, date: d(2026, 10, 28));
+        expect(() => repo.add(input()), throwsA(isA<GoalLimitException>()));
+        expect(await repo.savedIn(ids[1]), 50000);
+
+        // Adding works again once enough goals are reached.
+        await repo.addEntry(ids[2], cents: 100000, date: d(2026, 10, 29));
+        await repo.addEntry(ids[3], cents: 100000, date: d(2026, 10, 29));
+        await repo.addEntry(ids[4], cents: 100000, date: d(2026, 10, 29));
+        await repo.add(input(name: 'Fits again'));
+      },
+    );
+
     test('update changes the goal and keeps its entries', () async {
       final id = await repo.add(input());
       await repo.addEntry(id, cents: 5000, date: d(2026, 10, 27));
