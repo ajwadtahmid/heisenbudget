@@ -86,8 +86,9 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
           secondary: const Icon(Icons.event_repeat),
           title: const Text('Backup reminders'),
           subtitle: Text(
-            'A card on Home when your last backup is over $backupStaleDays '
-            'days old.',
+            'A card on Home when you have never backed up (once you have '
+            '$backupRemindAfterTransactions transactions) or your last backup '
+            'is over $backupStaleDays days old.',
           ),
           value: ref.watch(settingsProvider.select((s) => s.backupReminders)),
           onChanged: ref.read(settingsProvider.notifier).setBackupReminders,

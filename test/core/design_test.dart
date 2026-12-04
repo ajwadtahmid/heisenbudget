@@ -232,6 +232,11 @@ void main() {
       expect(plain.purity('95.0%'), 'SAVED 95.0%');
     });
 
+    test('the Home report row never says month twice', () {
+      expect(lab.lastReport('November'), 'November lab report');
+      expect(plain.lastReport('November'), 'November review');
+    });
+
     test('banned phrases never appear', () {
       const banned = ['say my name', 'i am the one', 'yeah science', '99.1'];
       for (final copy in [lab, plain]) {

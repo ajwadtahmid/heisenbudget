@@ -309,7 +309,7 @@ void main() {
       expect(rows[0].cents, 150);
       expect(
         rows[1].error,
-        'The amount "-1,500" has a comma that could be a thousands separator '
+        'The amount “-1,500” has a comma that could be a thousands separator '
         'or a decimal mark',
       );
     });
@@ -359,7 +359,7 @@ void main() {
       );
       expect(rows[0].type, TransactionType.income);
       expect(rows[1].type, TransactionType.expense);
-      expect(rows[2].error, 'The type "Transfer" is not income or expense');
+      expect(rows[2].error, 'The type “Transfer” is not income or expense');
       expect(rows[3].error, 'It is not clear if this is income or expense');
       expect(rows[4].type, TransactionType.expense);
     });
@@ -415,9 +415,9 @@ void main() {
       final groups = groupImportProblems(rows.where((r) => !r.ok));
       expect(groups, hasLength(2));
       expect(groups[0].lines, [3, 4, 6]);
-      expect(groups[0].message, contains('"sometime"'));
+      expect(groups[0].message, contains('“sometime”'));
       expect(groups[1].lines, [5]);
-      expect(groups[1].message, contains('"abc"'));
+      expect(groups[1].message, contains('“abc”'));
     });
 
     test('lines are written as runs', () {

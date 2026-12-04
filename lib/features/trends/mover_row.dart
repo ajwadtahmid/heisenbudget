@@ -58,7 +58,7 @@ class MoverRow extends StatelessWidget {
                       color: up ? c.spent : c.dim,
                     ),
                     Text(
-                      formatMoney(move.deltaCents, symbol, showPlus: true),
+                      formatMoney(move.deltaCents.abs(), symbol),
                       style: monoText(size: 14, color: up ? c.spent : c.dim),
                     ),
                   ],

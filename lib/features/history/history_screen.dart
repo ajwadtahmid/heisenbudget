@@ -327,7 +327,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
         textInputAction: TextInputAction.search,
         inputFormatters: [LengthLimitingTextInputFormatter(maxSearchLength)],
         decoration: InputDecoration(
-          hintText: 'Search notes, categories, amounts',
+          hintText: 'Search titles, notes, categories, amounts',
           prefixIcon: const Icon(Icons.search),
           suffixIcon: ValueListenableBuilder<TextEditingValue>(
             valueListenable: _searchController,

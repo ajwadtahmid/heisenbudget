@@ -73,11 +73,11 @@ class _CategoryDialogState extends ConsumerState<_CategoryDialog> {
       setState(() {
         _archivedMatch = e.archivedMatch;
         _error = e.archivedMatch != null
-            ? '"${e.archivedMatch!.name}" is archived'
-            : 'A category named "${e.name.trim()}" already exists';
+            ? '“${e.archivedMatch!.name}” is archived'
+            : 'A category named “${e.name.trim()}” already exists';
       });
     } on ProtectedCategoryException {
-      setState(() => _error = '"Other" keeps its name');
+      setState(() => _error = '“Other” keeps its name');
     }
   }
 
@@ -120,7 +120,7 @@ class _CategoryDialogState extends ConsumerState<_CategoryDialog> {
               textCapitalization: TextCapitalization.sentences,
               decoration: InputDecoration(
                 labelText: 'Name',
-                helperText: protected ? '"Other" keeps its name' : null,
+                helperText: protected ? '“Other” keeps its name' : null,
                 errorText: _error,
               ),
               onChanged: (_) {

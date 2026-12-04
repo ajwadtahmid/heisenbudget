@@ -710,6 +710,7 @@ void main() {
         await tester.ensureVisible(toggle);
         await tester.pump();
         expect(tester.widget<SwitchListTile>(toggle).value, isFalse);
+        expect(find.textContaining('never backed up'), findsOneWidget);
 
         await tester.tap(toggle);
         await settle(tester);

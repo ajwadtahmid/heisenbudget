@@ -461,7 +461,7 @@ DateTime? parseImportDate(String raw, DateOrder order, {DateTime? now}) {
   final negative = s.contains('-') || (s.startsWith('(') && s.endsWith(')'));
   s = s.replaceAll(RegExp(r'[^0-9.,]'), '');
   if (s.isEmpty) {
-    return (cents: null, error: 'The amount "${raw.trim()}" is not a number');
+    return (cents: null, error: 'The amount “${raw.trim()}” is not a number');
   }
   if (commaGroups && RegExp(r'^\d{1,3}(,\d{3})+$').hasMatch(s)) {
     s = s.replaceAll(',', '');
@@ -473,9 +473,9 @@ DateTime? parseImportDate(String raw, DateOrder order, {DateTime? now}) {
         : parsed.error == errorTooLarge
         ? 'The amount is too large'
         : parsed.error == errorThousandsSeparator
-        ? 'The amount "${raw.trim()}" has a comma that could be a thousands '
+        ? 'The amount “${raw.trim()}” has a comma that could be a thousands '
               'separator or a decimal mark'
-        : 'The amount "${raw.trim()}" is not a number';
+        : 'The amount “${raw.trim()}” is not a number';
     return (cents: null, error: message);
   }
   return (cents: negative ? -parsed.cents! : parsed.cents, error: null);
@@ -595,7 +595,7 @@ List<ImportRow> readRows(CsvTable table, CsvMapping m) {
         fail(
           raw.isEmpty
               ? 'There is no date'
-              : 'The date "$raw" could not be read (it reads dates like '
+              : 'The date “$raw” could not be read (it reads dates like '
                     '2026-10-05, 10/05/2026 or 5 Oct 2026, in the date order '
                     'chosen above)',
         ),
@@ -616,7 +616,7 @@ List<ImportRow> readRows(CsvTable table, CsvMapping m) {
       final typeText = cell(row, m.type).trim();
       final named = m.type == null ? null : _typeOf(typeText);
       if (m.type != null && named == null && typeText.isNotEmpty) {
-        out.add(fail('The type "$typeText" is not income or expense'));
+        out.add(fail('The type “$typeText” is not income or expense'));
         continue;
       }
       if (named != null) {
@@ -702,7 +702,7 @@ List<({String message, List<int> lines})> groupImportProblems(
 ) {
   final groups = <String, ({String message, List<int> lines})>{};
   for (final row in bad) {
-    final kind = row.error!.replaceAll(RegExp(r'"[^"]*"'), '"…"');
+    final kind = row.error!.replaceAll(RegExp(r'“[^”]*”'), '“…”');
     groups.putIfAbsent(kind, () => (message: row.error!, lines: <int>[]));
     groups[kind]!.lines.add(row.line);
   }

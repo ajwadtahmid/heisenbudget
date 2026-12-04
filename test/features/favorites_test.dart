@@ -335,6 +335,10 @@ void main() {
         await tester.pumpWidget(wholeApp(env));
         await goToTab(tester, 'History');
         await longPressRow(tester, 'tx-$id');
+        expect(
+          find.text('One tap in the Add sheet to log it again'),
+          findsOneWidget,
+        );
         await tester.tap(find.byKey(const ValueKey('menu-favorite')));
         await settle(tester);
 

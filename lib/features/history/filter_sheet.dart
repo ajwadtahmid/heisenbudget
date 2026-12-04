@@ -270,7 +270,7 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
                       onPressed: () => _apply(savedFilters[i]),
                       onDeleted: () => _delete(savedFilters[i]),
                       deleteButtonTooltipMessage:
-                          'Delete "${savedFilters[i].name}"',
+                          'Delete “${savedFilters[i].name}”',
                     ),
                 ],
               ),

@@ -272,7 +272,7 @@ void main() {
       await tester.pump();
 
       expect(find.byKey(const ValueKey('icon-no-results')), findsOneWidget);
-      expect(find.text('No icons match "zzzzqq"'), findsOneWidget);
+      expect(find.text('No icons match “zzzzqq”'), findsOneWidget);
       expect(
         find.byType(IconButton),
         findsOneWidget,

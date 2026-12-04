@@ -240,11 +240,11 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('csv-bad-list')));
       await settle(tester);
       expect(
-        find.textContaining('Line 3: The date "sometime" could not be read'),
+        find.textContaining('Line 3: The date “sometime” could not be read'),
         findsOneWidget,
       );
       expect(
-        find.text('Line 4: The amount "lots" is not a number'),
+        find.text('Line 4: The amount “lots” is not a number'),
         findsOneWidget,
       );
 

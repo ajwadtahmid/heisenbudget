@@ -284,7 +284,7 @@ void main() {
       expect(find.text('BUDGETS'), findsOneWidget);
       expect(find.text('Over by \$50.00'), findsOneWidget);
       expect(find.text('\$200.00 of \$150.00'), findsOneWidget);
-      expect(find.text('\$20.00 under'), findsOneWidget);
+      expect(find.text('Under by \$20.00'), findsOneWidget);
       expect(find.text('\$100.00 of \$120.00'), findsOneWidget);
 
       // Over comes first.

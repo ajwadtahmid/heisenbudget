@@ -672,7 +672,7 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
                         IconButton(
                           key: const ValueKey('form-favorite'),
                           tooltip: 'Save as favorite',
-                          icon: const Icon(Icons.favorite_border),
+                          icon: const Icon(Icons.bolt_outlined),
                           onPressed: () => _onAction(_FormAction.favorite),
                         ),
                         IconButton(

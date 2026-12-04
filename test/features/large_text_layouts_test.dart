@@ -111,7 +111,7 @@ void main() {
       expect(find.text('Merge into another'), findsOneWidget);
       await tester.tap(find.text('Archive'));
       await settle(tester);
-      expect(find.text('Archived "Food"'), findsOneWidget);
+      expect(find.text('Archived “Food”'), findsOneWidget);
       expect(tester.takeException(), isNull);
       await disposeEnv(tester, env);
     });

@@ -88,7 +88,7 @@ class _IconPickerState extends State<IconPicker> {
           child: matches.isEmpty
               ? Center(
                   child: Text(
-                    'No icons match "${_query.trim()}"',
+                    'No icons match “${_query.trim()}”',
                     key: const ValueKey('icon-no-results'),
                     style: theme.textTheme.bodyMedium,
                   ),

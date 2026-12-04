@@ -260,7 +260,7 @@ void main() {
 
     await tester.tap(find.byTooltip('Merge Food into another'));
     await settle(tester);
-    expect(find.text('Merge "Food" into'), findsOneWidget);
+    expect(find.text('Merge “Food” into'), findsOneWidget);
     await tester.tap(
       find.descendant(
         of: find.byType(SimpleDialog),
@@ -268,11 +268,11 @@ void main() {
       ),
     );
     await settle(tester);
-    expect(find.text('Merge into "Rent"?'), findsOneWidget);
+    expect(find.text('Merge into “Rent”?'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('merge-confirm')));
     await settle(tester);
 
-    expect(find.text('Moved 1 transaction to "Rent"'), findsOneWidget);
+    expect(find.text('Moved 1 transaction to “Rent”'), findsOneWidget);
     expect(find.text('Archived'), findsOneWidget);
     expect(find.byTooltip('Restore Food'), findsOneWidget);
     final saved = await savedTransactions(tester, env);
@@ -316,7 +316,7 @@ void main() {
     );
     await tester.tap(find.text('Add').last);
     await settle(tester);
-    expect(find.text('A category named "FOOD" already exists'), findsOneWidget);
+    expect(find.text('A category named “FOOD” already exists'), findsOneWidget);
     await disposeEnv(tester, env);
   });
 

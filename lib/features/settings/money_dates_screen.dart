@@ -125,9 +125,10 @@ class MoneyDatesScreen extends ConsumerWidget {
             decoration: const InputDecoration(
               labelText: 'Budget month starts on',
               helperText:
-                  'Budgets count from this day each month, for pay days. '
-                  'Changing it moves where past budget months begin.',
-              helperMaxLines: 3,
+                  'Budgets, Insights and the month-end report count months from '
+                  'this day, for pay days; Home and History use calendar '
+                  'months. Changing it moves where past budget months begin.',
+              helperMaxLines: 5,
             ),
             items: [
               for (var day = 1; day <= 28; day++)

@@ -286,7 +286,9 @@ class _ReportBody extends ConsumerWidget {
       if (single) {
         value = b.wentOver
             ? 'Over by ${formatMoney(b.overCents, symbol)}'
-            : '${formatMoney(b.leftCents, symbol)} under';
+            : b.leftCents == 0
+            ? 'Used it all'
+            : 'Under by ${formatMoney(b.leftCents, symbol)}';
       } else {
         value = b.wentOver
             ? 'Over in ${b.overPeriods} of ${b.periods}'

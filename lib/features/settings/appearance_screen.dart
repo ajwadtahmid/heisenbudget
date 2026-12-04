@@ -75,7 +75,7 @@ class AppearanceScreen extends ConsumerWidget {
           for (final line in const [
             'Under the balance: PURITY, or SAVED when off.',
             'The chart heading: SPECTRUM, or SPENDING when off.',
-            'Empty lists: "Flat line" messages, or plain sentences when off.',
+            'Empty lists: “Flat line” messages, or plain sentences when off.',
           ])
             Padding(
               padding: const EdgeInsets.only(top: Gap.xs),

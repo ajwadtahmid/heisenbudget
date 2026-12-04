@@ -412,7 +412,7 @@ void main() {
     await tester.tap(find.text('Add'));
     await settle(tester);
 
-    expect(find.text('A category named "food" already exists'), findsOneWidget);
+    expect(find.text('A category named “food” already exists'), findsOneWidget);
     expect(find.text('New category'), findsOneWidget, reason: 'dialog stays');
     await disposeEnv(tester, env);
   });
@@ -431,7 +431,7 @@ void main() {
     );
     await tester.tap(find.text('Add'));
     await settle(tester);
-    expect(find.text('"Rent" is archived'), findsOneWidget);
+    expect(find.text('“Rent” is archived'), findsOneWidget);
 
     await tester.tap(find.text('Restore'));
     await settle(tester);

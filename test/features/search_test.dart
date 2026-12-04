@@ -73,6 +73,10 @@ void main() {
     expect(find.byTooltip('Search'), findsOneWidget);
     await openSearch(tester);
     expect(find.byKey(const ValueKey('search-field')), findsOneWidget);
+    expect(
+      find.text('Search titles, notes, categories, amounts'),
+      findsOneWidget,
+    );
     expect(find.byTooltip('Close search'), findsOneWidget);
     expect(
       tester.widget<EditableText>(find.byType(EditableText)).focusNode.hasFocus,

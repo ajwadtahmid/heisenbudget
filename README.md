@@ -303,7 +303,7 @@ Only words: a few playful names such as the readouts and the month-end report. N
 The change applies from the current period on and never rewrites earlier ones, so past periods keep showing the limit that was in force then. "Stop this budget" ends it.
 
 **Q: What is a "month"?**
-A budget month, which starts on the day you choose under Settings > Money & dates (1 to 28). Budgets, trends and the month-end report all use it.
+A budget month, which starts on the day you choose under Settings > Money & dates (1 to 28). Budgets, Insights and the month-end report use it. Home and History "This month" and "Last month" are calendar months.
 
 **Q: Do goals change my balance?**
 No. Goals are tracked separately: putting money in or taking it out of a goal never creates a transaction or changes Spent, budgets or your balance. Reached is worked out from the entries, so taking money out can bring a goal back.

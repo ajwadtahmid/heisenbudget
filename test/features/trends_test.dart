@@ -179,8 +179,8 @@ void main() {
         'September against the 2 months before it.',
       );
       // Food 200.00 against 100.00 usually; Rent 100.00 against 150.00.
-      expect(find.text(r'+$100.00'), findsOneWidget);
-      expect(find.text(r'-$50.00'), findsOneWidget);
+      expect(find.text(r'$100.00'), findsOneWidget);
+      expect(find.text(r'$50.00'), findsOneWidget);
       expect(find.text(r'$200.00 against $100.00 usually'), findsOneWidget);
       await disposeEnv(tester, env);
     });

@@ -137,7 +137,7 @@ class _CategoryList extends ConsumerWidget {
                         : Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              // "Other" can change its icon but not its name or
+                              // “Other” can change its icon but not its name or
                               // archive.
                               IconButton(
                                 tooltip: 'Edit ${c.name}',
@@ -208,7 +208,7 @@ class _CategoryList extends ConsumerWidget {
     final into = await showDialog<CategoryRow>(
       context: context,
       builder: (dialogContext) => SimpleDialog(
-        title: Text('Merge "${from.name}" into'),
+        title: Text('Merge “${from.name}” into'),
         children: [
           for (final target in targets)
             SimpleDialogOption(
@@ -229,11 +229,11 @@ class _CategoryList extends ConsumerWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text('Merge into "${into.name}"?'),
+        title: Text('Merge into “${into.name}”?'),
         content: Text(
           'Every transaction, repeating transaction and favorite in '
-          '"${from.name}" moves to "${into.name}", and "${from.name}" is '
-          'archived. A budget limit moves too, unless "${into.name}" already '
+          '“${from.name}” moves to “${into.name}”, and “${from.name}” is '
+          'archived. A budget limit moves too, unless “${into.name}” already '
           'has its own. This cannot be undone.',
         ),
         actions: [
@@ -258,8 +258,8 @@ class _CategoryList extends ConsumerWidget {
           SnackBar(
             content: Text(
               moved == 1
-                  ? 'Moved 1 transaction to "${into.name}"'
-                  : 'Moved $moved transactions to "${into.name}"',
+                  ? 'Moved 1 transaction to “${into.name}”'
+                  : 'Moved $moved transactions to “${into.name}”',
             ),
           ),
         );
@@ -285,7 +285,7 @@ class _CategoryList extends ConsumerWidget {
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          content: Text('Archived "${category.name}"'),
+          content: Text('Archived “${category.name}”'),
           action: SnackBarAction(
             label: 'Undo',
             onPressed: () => repo.restore(category.id),

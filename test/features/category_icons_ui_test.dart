@@ -282,7 +282,7 @@ void main() {
       find.byKey(const ValueKey('category-name-field')),
     );
     expect(nameField.enabled, isFalse);
-    expect(find.text('"Other" keeps its name'), findsWidgets);
+    expect(find.text('“Other” keeps its name'), findsWidgets);
 
     await tapIcon(tester, 'star');
     await tester.tap(find.text('Save'));

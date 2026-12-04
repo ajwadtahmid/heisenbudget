@@ -20,7 +20,7 @@ class LastReportLine extends ConsumerWidget {
     final theme = Theme.of(context);
     final copy = ref.watch(copyProvider);
     final name = DateFormat.MMMM().format(DateTime(month.year, month.month));
-    final text = '$name ${copy.reportTitle.toLowerCase()}';
+    final text = copy.lastReport(name);
 
     return Semantics(
       button: true,

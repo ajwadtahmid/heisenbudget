@@ -114,7 +114,7 @@ Future<void> showTransactionMenu(
               key: const ValueKey('menu-favorite'),
               leading: const Icon(Icons.bolt_outlined),
               title: const Text('Save as favorite'),
-              subtitle: const Text('One tap on Home to log it again'),
+              subtitle: const Text('One tap in the Add sheet to log it again'),
               onTap: () {
                 close();
                 showFavoriteEditor(

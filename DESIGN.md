@@ -316,7 +316,7 @@ One line of 12sp mono, dim, directly under the Received and Spent ledger rows: a
 Three 192px icons for the long-press menu: an amber up arrow (Add expense), a green down arrow (Add income) and a teal bolt (the favorite), each on a dark disc on Android; black template silhouettes on iOS, which tints them. They echo the ledger arrows and the accent.
 
 ### Search field and highlight
-A search icon in the History app bar reveals a text field above Filter and Sort (hint "Search notes, categories, amounts", clear button). Matches in the category name and note are bold on a soft accent tint (22% accent), never colour alone. A dim line under the controls reads "12 results · net -$84.20". The control block scrolls when it needs more than half the screen.
+A search icon in the History app bar reveals a text field above Filter and Sort (hint "Search titles, notes, categories, amounts", clear button). Matches in the category name and note are bold on a soft accent tint (22% accent), never colour alone. A dim line under the controls reads "12 results · net -$84.20". The control block scrolls when it needs more than half the screen.
 
 ### Row menu and Quick add
 Pressing and holding a transaction opens a full-height-capable bottom sheet of 48dp rows: Edit, Duplicate, Save as favorite, Delete (error colour). Favorites are chips in a one-line Quick add row at the top of the Add sheet (scrolls sideways): panel fill, hairline border, 8dp radius, 48dp tall, category icon, name in 14sp medium and the amount in 13sp dim mono. Absent when there are none, and on the Edit sheet or a sheet opened already filled in. Tap logs and closes the sheet; long-press fills the form. Home has no Quick add.

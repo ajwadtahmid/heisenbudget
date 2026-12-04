@@ -15,15 +15,15 @@ class DuplicateCategoryException implements Exception {
   final CategoryRow? archivedMatch;
 
   @override
-  String toString() => 'A category named "$name" already exists';
+  String toString() => 'A category named “$name” already exists';
 }
 
-/// Thrown when trying to archive or rename an "Other" category.
+/// Thrown when trying to archive or rename an “Other” category.
 class ProtectedCategoryException implements Exception {
   const ProtectedCategoryException();
 
   @override
-  String toString() => '"Other" cannot be archived or renamed';
+  String toString() => '“Other” cannot be archived or renamed';
 }
 
 /// Thrown for an empty (or whitespace-only) category name, or one longer
@@ -113,7 +113,7 @@ class CategoryRepository {
   }
 
   /// Saves a new name and icon in one step (the edit dialog). The protected
-  /// "Other" categories may change icon but keep their name.
+  /// “Other” categories may change icon but keep their name.
   Future<void> update(
     int id, {
     required String name,
@@ -147,7 +147,7 @@ class CategoryRepository {
 
   /// Moves everything that uses [fromId] (transactions, repeating rules,
   /// favorites and budget limits) to [intoId], then archives [fromId]. Both
-  /// must be of the same type, [fromId] cannot be "Other" and [intoId] must not
+  /// must be of the same type, [fromId] cannot be “Other” and [intoId] must not
   /// be archived. A budget limit moves only when [intoId] has none of its own;
   /// otherwise the limit on [fromId] is dropped (two limits would clash). All
   /// of it happens in one transaction. Returns how many transactions moved.

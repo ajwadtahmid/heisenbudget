@@ -1115,7 +1115,7 @@ void main() {
       await save(tester, 'Temp');
       expect(find.byKey(const ValueKey('saved-filter-0')), findsOneWidget);
 
-      await tester.tap(find.byTooltip('Delete "Temp"'));
+      await tester.tap(find.byTooltip('Delete “Temp”'));
       await settle(tester);
       expect(find.byKey(const ValueKey('saved-filter-0')), findsNothing);
       expect(

@@ -35,6 +35,10 @@ class Copy {
   String get reportTitle => lab ? 'Lab report' : 'Month in review';
   String get reportsLabel => lab ? 'Lab reports' : 'Monthly reviews';
 
+  /// The quiet Home row that keeps opening it; [month] is a month name.
+  String lastReport(String month) =>
+      lab ? '$month lab report' : '$month review';
+
   /// The Home card announcing it; [month] is a month name such as `September`.
   String reportReady(String month) =>
       lab ? 'Your $month lab report is ready' : 'Your $month review is ready';
