@@ -9,6 +9,7 @@ import 'package:heisenbudget/domain/saved_filter.dart';
 import 'package:heisenbudget/domain/sort_option.dart';
 import 'package:heisenbudget/domain/transaction_type.dart';
 import 'package:heisenbudget/features/history/history_screen.dart';
+import 'package:heisenbudget/features/history/history_widgets.dart';
 import 'package:heisenbudget/features/shared/transaction_tile.dart';
 import 'package:heisenbudget/providers/history_providers.dart';
 import 'package:heisenbudget/providers/database_providers.dart';
@@ -106,17 +107,18 @@ void main() {
     expect(find.text('-\$100.00'), findsOneWidget);
     // The total sits at the right edge of its header, not beside the date.
     final header = tester.getRect(
-      find
-          .ancestor(
-            of: find.text('Fri, Oct 2, 2026'),
-            matching: find.byType(LayoutBuilder),
-          )
-          .first,
+      find.ancestor(
+        of: find.text('Fri, Oct 2, 2026'),
+        matching: find.byType(DaySummaryHeader),
+      ),
     );
+    // The pill ends at the page padding, with 10dp inside it.
     expect(
       tester.getRect(find.text('-\$100.00')).right,
-      closeTo(header.right, 0.5),
+      closeTo(header.right - Gap.page - 10, 0.5),
     );
+    expect(find.text('2 transactions'), findsOneWidget);
+    expect(find.text('1 transaction'), findsNWidgets(2));
 
     expect(
       _y(tester, 'Fri, Oct 2, 2026'),
@@ -132,43 +134,30 @@ void main() {
     await disposeEnv(tester, env);
   });
 
-  testWidgets('a rule separates the rows of one day, never the days', (
+  testWidgets('rows are flat; a hairline sits above every day but the first', (
     tester,
   ) async {
     final env = await createEnv(tester);
     await seed(tester, env);
     await pumpHistory(tester, env);
 
-    // Oct 2 has two rows, Oct 1 one: the rows share one rule between them.
-    final rules = find.descendant(
-      of: find.byType(TransactionTile),
-      matching: find.byType(Divider),
+    expect(tester.widgetList(find.byType(TransactionTile)).length, 4);
+    expect(
+      find.descendant(
+        of: find.byType(TransactionTile),
+        matching: find.byType(Divider),
+      ),
+      findsNothing,
     );
-    final tiles = find.byType(TransactionTile);
-    expect(tester.widgetList(tiles).length, 4);
-    expect(tester.widgetList(rules).length, 1);
-    await disposeEnv(tester, env);
-  });
-
-  testWidgets('each day is its own grey card with a hairline outline', (
-    tester,
-  ) async {
-    final env = await createEnv(tester);
-    await seed(tester, env);
-    await pumpHistory(tester, env);
-
-    final cards = tester.widgetList<DecoratedSliver>(
-      find.byType(DecoratedSliver),
+    expect(find.byType(DecoratedSliver), findsNothing);
+    // Oct 2, Oct 1 and Sep 20: two day hairlines.
+    expect(
+      find.descendant(
+        of: find.byType(DaySummaryHeader),
+        matching: find.byType(Divider),
+      ),
+      findsNWidgets(2),
     );
-    final colors = Theme.of(tester.element(find.byType(Scaffold).first))
-        .extension<AppColors>()!;
-    // Oct 2, Oct 1 and Sep 20.
-    expect(cards.length, 3);
-    for (final card in cards) {
-      final box = card.decoration as BoxDecoration;
-      expect(box.color, colors.band);
-      expect(box.border, isNotNull);
-    }
     await disposeEnv(tester, env);
   });
 

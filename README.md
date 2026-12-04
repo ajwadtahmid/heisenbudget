@@ -264,7 +264,7 @@ Full release history and notes are on the [GitHub Releases](https://github.com/a
 
 - Fonts: [Geist and Geist Mono](https://vercel.com/font), [Inter](https://rsms.me/inter/) and [Atkinson Hyperlegible](https://www.brailleinstitute.org/freefont/), all bundled under the SIL Open Font License (the licences are on the app's licence page). Nothing is downloaded.
 - Icons: the Material icons that ship with Flutter.
-- Built with [Flutter](https://flutter.dev), [Riverpod](https://riverpod.dev), [drift](https://drift.simonbinder.eu) (SQLite), `shared_preferences`, `intl`, `share_plus`, `file_picker` and `quick_actions`.
+- Built with [Flutter](https://flutter.dev), [Riverpod](https://riverpod.dev), [drift](https://drift.simonbinder.eu) (SQLite), `shared_preferences`, `intl`, `share_plus`, `file_picker`, `package_info_plus` and `quick_actions`.
 
 **AI assistance:** Heisenbudget is built with the help of AI coding tools (Claude Code). The features, design and testing are directed and checked by the maintainer. The logo started as an AI-generated image and was redrawn as a vector.
 

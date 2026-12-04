@@ -7,6 +7,7 @@ import 'package:heisenbudget/core/theme.dart';
 import 'package:heisenbudget/data/repositories/transaction_repository.dart';
 import 'package:heisenbudget/domain/transaction_type.dart';
 import 'package:heisenbudget/features/history/history_screen.dart';
+import 'package:heisenbudget/features/history/history_widgets.dart';
 import 'package:heisenbudget/features/home/home_screen.dart';
 
 import 'test_helpers.dart';
@@ -1094,7 +1095,7 @@ void main() {
     });
   });
 
-  group('History at scale, with pinned day headers', () {
+  group('History at scale', () {
     testWidgets('hundreds of rows build and scroll without errors', (
       tester,
     ) async {
@@ -1129,37 +1130,7 @@ void main() {
       await disposeEnv(tester, env);
     });
 
-    testWidgets('a day\'s header stays at the top while its rows scroll', (
-      tester,
-    ) async {
-      final env = await createEnv(tester);
-      tester.view.physicalSize = const Size(400, 500); // short: it must scroll
-      for (var i = 0; i < 12; i++) {
-        await addExpense(tester, env, 1000 + i, DateTime(2026, 10, 13));
-      }
-      await addExpense(tester, env, 500, DateTime(2026, 10, 12));
-      await tester.pumpWidget(wrap(env, const HistoryScreen()));
-      await settle(tester);
-
-      final header = find.text('Tue, Oct 13, 2026');
-      expect(header, findsOneWidget);
-      final before = tester.getTopLeft(header).dy;
-
-      await tester.drag(find.byType(CustomScrollView), const Offset(0, -250));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
-      expect(header, findsOneWidget, reason: 'still on screen after scrolling');
-      expect(tester.getTopLeft(header).dy, lessThanOrEqualTo(before + 1));
-      final listTop = tester.getTopLeft(find.byType(CustomScrollView)).dy;
-      expect(
-        tester.getTopLeft(header).dy,
-        lessThan(listTop + 48),
-        reason: 'pinned at the top of the list',
-      );
-      await disposeEnv(tester, env);
-    });
-
-    testWidgets('the next day pushes the pinned header away', (tester) async {
+    testWidgets('a day\'s header scrolls away with its rows', (tester) async {
       final env = await createEnv(tester);
       tester.view.physicalSize = const Size(400, 500); // short: it must scroll
       await addExpense(tester, env, 1000, DateTime(2026, 10, 13));
@@ -1168,15 +1139,15 @@ void main() {
       }
       await tester.pumpWidget(wrap(env, const HistoryScreen()));
       await settle(tester);
+      expect(find.text('Tue, Oct 13, 2026'), findsOneWidget);
 
-      await tester.drag(find.byType(CustomScrollView), const Offset(0, -300));
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, -400));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
-      expect(find.text('Mon, Oct 12, 2026'), findsOneWidget);
       expect(
         find.text('Tue, Oct 13, 2026'),
         findsNothing,
-        reason: 'scrolled out; only the current day is pinned',
+        reason: 'nothing is pinned: the header leaves with its day',
       );
       await disposeEnv(tester, env);
     });
@@ -1252,7 +1223,7 @@ void main() {
           )
           .style
           ?.color;
-      final headers = find.byType(SliverPersistentHeader);
+      final headers = find.byType(DaySummaryHeader);
 
       // A one-entry day repeats its row's amount in the header.
       expect(find.text(r'-$7.00'), findsNWidgets(2));
@@ -1262,29 +1233,20 @@ void main() {
       await disposeEnv(tester, env);
     });
 
-    testWidgets(
-      'day headers are black like the rows, with no rule under them',
-      (tester) async {
-        final env = await createEnv(tester);
-        await addExpense(tester, env, 700, DateTime(2026, 10, 13));
-        await tester.pumpWidget(wrap(env, const HistoryScreen()));
-        await settle(tester);
-        final header = find.ancestor(
-          of: find.text('Tue, Oct 13, 2026'),
-          matching: find.byType(Container),
-        );
-        final box = tester.widget<Container>(header.first);
-        final colors = currentTheme(tester).extension<AppColors>()!;
-        expect(box.color, colors.ground);
-        expect(box.decoration, isNull, reason: 'no border under the header');
-        // Sheets, dialogs and menus all use the panel colour.
-        final theme = currentTheme(tester);
-        expect(theme.bottomSheetTheme.backgroundColor, colors.panel);
-        expect(theme.dialogTheme.backgroundColor, colors.panel);
-        expect(theme.popupMenuTheme.color, colors.panel);
-        await disposeEnv(tester, env);
-      },
-    );
+    testWidgets('History is on the ground, and sheets, dialogs and menus are '
+        'the panel colour', (tester) async {
+      final env = await createEnv(tester);
+      await addExpense(tester, env, 700, DateTime(2026, 10, 13));
+      await tester.pumpWidget(wrap(env, const HistoryScreen()));
+      await settle(tester);
+      expect(find.byType(DecoratedSliver), findsNothing);
+      final colors = currentTheme(tester).extension<AppColors>()!;
+      final theme = currentTheme(tester);
+      expect(theme.bottomSheetTheme.backgroundColor, colors.panel);
+      expect(theme.dialogTheme.backgroundColor, colors.panel);
+      expect(theme.popupMenuTheme.color, colors.panel);
+      await disposeEnv(tester, env);
+    });
 
     testWidgets(
       'selected category chip: no checkmark over the icon, icon in accent',
