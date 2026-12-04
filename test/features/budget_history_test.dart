@@ -783,7 +783,11 @@ void main() {
         d(2026, 9, 7),
         unit: BudgetUnit.week,
       );
+      // The change is made on Sep 10, in the middle of that week.
+      final real = env.now;
+      env.now = d(2026, 9, 10);
       await limit(tester, env, 'Food', 20000, d(2026, 9, 10));
+      env.now = real;
       await openPastBudgets(tester, env);
 
       expect(

@@ -196,8 +196,9 @@ class _BudgetSetupState extends ConsumerState<_BudgetSetup> {
                     padding: const EdgeInsets.fromLTRB(8, 0, 8, Gap.s),
                     child: Text(
                       'Monthly limits, starting this month. Amounts are the '
-                      'average of the last three months where there was '
-                      'spending. Untick what you do not want a limit on.',
+                      'average of the last three months (fewer if you started '
+                      'recently) where there was spending. Untick what you do '
+                      'not want a limit on.',
                       style: theme.textTheme.bodySmall?.copyWith(color: c.dim),
                     ),
                   ),

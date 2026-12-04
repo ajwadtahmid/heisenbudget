@@ -13,6 +13,7 @@ import '../../domain/iso_date.dart';
 import '../../providers/budget_providers.dart';
 import '../../providers/database_providers.dart';
 import '../../providers/period_providers.dart';
+import '../../providers/recurring_providers.dart';
 import '../../providers/settings_providers.dart';
 
 /// Sets, changes or stops a budget for [categoryId] (null = all spending).
@@ -339,6 +340,25 @@ class _BudgetEditorState extends ConsumerState<_BudgetEditor> {
           amountCents: null,
           today: today,
         );
+        // Stopping is one tap under Save: say so, and let it be undone.
+        ref.read(rootMessengerKeyProvider).currentState
+          ?..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              content: const Text('Budget stopped'),
+              action: SnackBarAction(
+                label: 'Undo',
+                onPressed: () => repo.setLimit(
+                  start: current.range.start,
+                  unit: current.unit,
+                  repeats: current.entry.repeats,
+                  categoryId: _categoryId,
+                  amountCents: current.status.limit,
+                  today: today,
+                ),
+              ),
+            ),
+          );
       } else {
         await repo.setLimit(
           start: _range.start,

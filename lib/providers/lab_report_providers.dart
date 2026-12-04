@@ -164,9 +164,14 @@ final labReportProvider = FutureProvider.family<LabReport, BudgetMonth>((
 
   // What to do next.
   final byCategory = await repo.categoryHistoryForRanges([range]);
+  // Archived categories are left out: they cannot be given a limit.
+  final archivedIds = {
+    for (final c in categories)
+      if (c.isArchived) c.id,
+  };
   final spending = [
     for (final h in byCategory)
-      if (h.spent.first > 0)
+      if (h.spent.first > 0 && !archivedIds.contains(h.categoryId))
         (id: h.categoryId, name: h.name, spentCents: h.spent.first),
   ]..sort((a, b) => b.spentCents.compareTo(a.spentCents));
 

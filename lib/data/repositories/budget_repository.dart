@@ -44,6 +44,37 @@ class BudgetRepository {
         .get();
   }
 
+  /// Where a change of length starts. Switching a run of days to months
+  /// starts the new row at the current month, which can begin before weeks
+  /// the old row has already finished; the old row would then be cut off
+  /// before them and they would leave the history. So the new row starts no
+  /// earlier than the old row's current period (the same month, so its
+  /// periods are unchanged).
+  Future<DateTime> _startAfterFinished(
+    DateTime start,
+    BudgetUnit unit,
+    int? categoryId,
+    int? amountCents,
+    DateTime today,
+  ) async {
+    final from = dateOnly(start);
+    if (!unit.inMonths || amountCents == null) return from;
+    final rows = await getAll();
+    final old = resolveBudget(
+      [for (final row in rows) row.entry],
+      categoryId,
+      today,
+      monthStartDay: 1,
+    );
+    if (old == null || old.entry.unit.inMonths) return from;
+    final current = old.range.start;
+    // Only when the old row has a finished period to protect.
+    if (!current.isAfter(old.entry.start)) return from;
+    return current.isAfter(from) && !current.isAfter(dateOnly(today))
+        ? current
+        : from;
+  }
+
   /// From [start] (the first day of a period) the budget for [categoryId]
   /// (null = all spending) is [amountCents], repeating every [unit] or, when
   /// [repeats] is false, for that one period only. A null amount means "no
@@ -77,9 +108,11 @@ class BudgetRepository {
         (amountCents < 1 || amountCents > maxAmountCents)) {
       throw RangeError.range(amountCents, 1, maxAmountCents, 'amountCents');
     }
-    final day = toIsoDate(dateOnly(start));
     final through = toIsoDate(dateOnly(today));
     return _db.transaction(() async {
+      final day = toIsoDate(
+        await _startAfterFinished(start, unit, categoryId, amountCents, today),
+      );
       if (categoryId != null) {
         final category = await (_db.select(
           _db.categories,

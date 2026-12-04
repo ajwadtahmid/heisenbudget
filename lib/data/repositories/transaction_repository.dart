@@ -361,6 +361,14 @@ class TransactionRepository {
   /// Received/Spent totals for a range, summed in SQL.
   Stream<Summary> watchSummary(DateRange range) => _watchSums(_inRange(range));
 
+  /// The date of the oldest transaction, or null when there are none.
+  Future<DateTime?> firstDate() async {
+    final oldest = _t.date.min();
+    final row = await (_db.selectOnly(_t)..addColumns([oldest])).getSingle();
+    final text = row.read(oldest);
+    return text == null ? null : fromIsoDate(text);
+  }
+
   /// Expenses dated inside [range] (both ends inclusive), in cents, for one
   /// category or, with none given, for all of them.
   Future<int> spentInRange(DateRange range, {int? categoryId}) async {

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme.dart';
 import '../../providers/budget_providers.dart';
 import '../../providers/navigation_providers.dart';
+import '../../providers/period_providers.dart';
 
 /// The one budget line on Home: how many budgets are over, almost used up,
 /// or that all are fine. Tapping it opens Budgets. Nothing at all when no
@@ -26,6 +27,13 @@ class HomeBudgetLine extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final summary = ref.watch(budgetSummaryProvider);
     if (summary == null) return const SizedBox.shrink();
+    // The line is about the budgets in force now: under a past or future
+    // period it would read as that period's verdict.
+    final range = ref.watch(periodRangeProvider);
+    final today = ref.watch(clockProvider);
+    if (!range.contains(today)) {
+      return const SizedBox.shrink();
+    }
     final c = context.appColors;
     final theme = Theme.of(context);
     final trouble = summary.over > 0;

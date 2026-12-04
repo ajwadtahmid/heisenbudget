@@ -152,7 +152,17 @@ class BudgetsScreen extends ConsumerWidget {
     }
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Budgets')),
+      appBar: AppBar(
+        title: const Text('Budgets'),
+        actions: [
+          IconButton(
+            key: const ValueKey('budgets-past-action'),
+            tooltip: 'Past budgets',
+            icon: const Icon(Icons.history),
+            onPressed: () => showPast(ref),
+          ),
+        ],
+      ),
       body: body,
     );
   }

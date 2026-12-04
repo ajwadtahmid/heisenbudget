@@ -118,10 +118,19 @@ class BudgetOverview {
       all.where((l) => l.status.level == BudgetLevel.almost).length;
 }
 
+/// The last overview that was fully worked out, so a screen can keep showing
+/// it while the spending for a changed set of budgets loads.
+class _LastOverview {
+  BudgetOverview? value;
+}
+
+final _lastOverviewProvider = Provider<_LastOverview>((ref) => _LastOverview());
+
 /// The budgets in force today, with how each is doing. Loading until the
 /// spending for each has loaded; an error if any of it cannot be read, so a
 /// failed read is never shown as an endless wait.
 final budgetOverviewProvider = Provider<AsyncValue<BudgetOverview>>((ref) {
+  final last = ref.watch(_lastOverviewProvider);
   final limitsAsync = ref.watch(budgetLimitsProvider);
   final categoriesAsync = ref.watch(allCategoriesProvider);
   final rules = ref.watch(recurringRulesProvider).value ?? const [];
@@ -168,12 +177,17 @@ final budgetOverviewProvider = Provider<AsyncValue<BudgetOverview>>((ref) {
   var spent = const <int>[];
   if (keys.isNotEmpty) {
     final spentAsync = ref.watch(_spentManyProvider(_SpendKeys(keys)));
-    if (spentAsync.isLoading) return const AsyncLoading();
     if (spentAsync.hasError) {
+      last.value = null;
       return AsyncError(spentAsync.error!, spentAsync.stackTrace!);
     }
     final value = spentAsync.value;
-    if (value == null) return const AsyncLoading();
+    // A changed set of budgets starts a new query: keep the last overview on
+    // screen meanwhile, instead of a spinner and a list back at the top.
+    if (spentAsync.isLoading || value == null) {
+      final kept = last.value;
+      return kept == null ? const AsyncLoading() : AsyncData(kept);
+    }
     spent = value;
   }
 
@@ -230,7 +244,7 @@ final budgetOverviewProvider = Provider<AsyncValue<BudgetOverview>>((ref) {
             .where((l) => l.unit == overall.unit)
             .fold<int>(0, (a, l) => a + l.status.limit);
   return AsyncData(
-    BudgetOverview(
+    last.value = BudgetOverview(
       overall: overall,
       lines: lines,
       withoutLimit: withoutLimit,
@@ -308,7 +322,9 @@ final budgetSummaryProvider = Provider<BudgetSummary?>((ref) {
 
 /// A suggested limit: the average of what was spent in the three periods
 /// before [current] (of [unit]), for one category or (null) all spending.
-/// Null when nothing was spent in them.
+/// A period that ended before the first transaction was ever logged is left
+/// out, so a new user's missing months do not pull it down. Null when nothing
+/// was spent in them.
 Future<int?> suggestedLimit({
   required TransactionRepository repo,
   required BudgetUnit unit,
@@ -316,10 +332,13 @@ Future<int?> suggestedLimit({
   required int monthStartDay,
   int? categoryId,
 }) async {
+  final first = await repo.firstDate();
+  if (first == null) return null;
   final spends = <int>[];
   var range = current;
   for (var back = 1; back <= 3; back++) {
     range = previousRange(range, unit, monthStartDay);
+    if (range.end.isBefore(first)) continue;
     spends.add(await repo.spentInRange(range, categoryId: categoryId));
   }
   return suggestLimit(spends);

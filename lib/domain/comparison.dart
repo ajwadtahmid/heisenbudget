@@ -21,7 +21,8 @@ class Comparison {
   final DateRange current;
 
   /// The earlier side: the same number of days from the start of the
-  /// previous period (fewer if that period was shorter).
+  /// previous period (fewer if that period was shorter). A finished month is
+  /// the exception: it is set against the whole previous month.
   final DateRange previous;
 
   /// True when the period is still going, so both sides were cut to the same
@@ -78,11 +79,25 @@ Comparison? buildComparison({
   };
   final before = previousPeriodRange(period, range, mode, weekStartDay);
 
-  // A finished period (or its last day) compares whole against whole.
+  // A finished period (or its last day) compares whole against whole. A
+  // short week (the end of a fixed-block month, week 1 of a month) is not set
+  // against a full one: the earlier side is cut to the same number of days.
+  // Months stay whole: 30 days against 31 is how months are.
   if (!day.isBefore(range.end)) {
+    final days = range.lengthInDays;
+    final cut = kind != ComparisonKind.month && days < before.lengthInDays;
     return Comparison(
       current: range,
-      previous: before,
+      previous: cut
+          ? DateRange(
+              before.start,
+              DateTime(
+                before.start.year,
+                before.start.month,
+                before.start.day + days - 1,
+              ),
+            )
+          : before,
       paceMatched: false,
       kind: kind,
     );

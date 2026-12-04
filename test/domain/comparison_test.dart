@@ -285,4 +285,23 @@ void main() {
       expect(delta.percent, 100);
     });
   });
+
+  group('a short finished week', () {
+    test('is not set against a full one: the earlier side is cut to match', () {
+      // Fixed 7-day blocks of October: 29 to 31 is a 3-day block.
+      final c = compare(
+        ThisWeek(d(2026, 10, 31)),
+        d(2026, 10, 31),
+        mode: WeekMode.fixed,
+      )!;
+      expect(c.current, r(d(2026, 10, 29), d(2026, 10, 31)));
+      expect(c.previous, r(d(2026, 10, 22), d(2026, 10, 24)));
+    });
+
+    test('a finished month still compares whole against whole', () {
+      final c = compare(ThisMonth(d(2026, 11, 30)), d(2026, 11, 30))!;
+      expect(c.current, r(d(2026, 11, 1), d(2026, 11, 30)));
+      expect(c.previous, r(d(2026, 10, 1), d(2026, 10, 31)));
+    });
+  });
 }
