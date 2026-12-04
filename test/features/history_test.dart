@@ -9,6 +9,7 @@ import 'package:heisenbudget/domain/saved_filter.dart';
 import 'package:heisenbudget/domain/sort_option.dart';
 import 'package:heisenbudget/domain/transaction_type.dart';
 import 'package:heisenbudget/features/history/history_screen.dart';
+import 'package:heisenbudget/features/shared/transaction_tile.dart';
 import 'package:heisenbudget/providers/history_providers.dart';
 import 'package:heisenbudget/providers/database_providers.dart';
 import 'package:heisenbudget/providers/settings_providers.dart';
@@ -128,6 +129,46 @@ void main() {
     // Notes show; amounts carry a sign.
     expect(find.text('snack'), findsOneWidget);
     expect(amount('+\$200.00'), findsOneWidget);
+    await disposeEnv(tester, env);
+  });
+
+  testWidgets('a rule separates the rows of one day, never the days', (
+    tester,
+  ) async {
+    final env = await createEnv(tester);
+    await seed(tester, env);
+    await pumpHistory(tester, env);
+
+    // Oct 2 has two rows, Oct 1 one: the rows share one rule between them.
+    final rules = find.descendant(
+      of: find.byType(TransactionTile),
+      matching: find.byType(Divider),
+    );
+    final tiles = find.byType(TransactionTile);
+    expect(tester.widgetList(tiles).length, 4);
+    expect(tester.widgetList(rules).length, 1);
+    await disposeEnv(tester, env);
+  });
+
+  testWidgets('each day is its own grey card with a hairline outline', (
+    tester,
+  ) async {
+    final env = await createEnv(tester);
+    await seed(tester, env);
+    await pumpHistory(tester, env);
+
+    final cards = tester.widgetList<DecoratedSliver>(
+      find.byType(DecoratedSliver),
+    );
+    final colors = Theme.of(tester.element(find.byType(Scaffold).first))
+        .extension<AppColors>()!;
+    // Oct 2, Oct 1 and Sep 20.
+    expect(cards.length, 3);
+    for (final card in cards) {
+      final box = card.decoration as BoxDecoration;
+      expect(box.color, colors.band);
+      expect(box.border, isNotNull);
+    }
     await disposeEnv(tester, env);
   });
 

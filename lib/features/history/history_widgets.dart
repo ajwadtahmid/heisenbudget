@@ -72,20 +72,24 @@ class DayHeaderDelegate extends SliverPersistentHeaderDelegate {
   DayHeaderDelegate({
     required this.label,
     required this.net,
+    this.netColor,
     required this.colors,
     required this.labelStyle,
   });
 
   final String label;
   final String? net;
+
+  /// The total's colour; the dim label colour when null.
+  final Color? netColor;
   final AppColors colors;
   final TextStyle? labelStyle;
 
   @override
-  double get minExtent => 40;
+  double get minExtent => 38;
 
   @override
-  double get maxExtent => 40;
+  double get maxExtent => 38;
 
   @override
   Widget build(
@@ -94,44 +98,67 @@ class DayHeaderDelegate extends SliverPersistentHeaderDelegate {
     bool overlapsContent,
   ) {
     return Container(
-      height: 40,
-      alignment: Alignment.centerLeft,
-      padding: const EdgeInsets.symmetric(horizontal: Gap.page),
-      decoration: BoxDecoration(
-        // The ground, not a panel tint: a pinned header must hide the rows
-        // scrolling under it, and a flat tinted band looks like a stray bar.
-        color: colors.ground,
-        border: Border(bottom: BorderSide(color: colors.hairline)),
-      ),
-      child: LayoutBuilder(
-        builder: (context, box) => Row(
-          children: [
-            Expanded(
-              child: Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: labelStyle,
+      height: 38,
+      // The date sits low, close to the day's card it heads.
+      alignment: Alignment.bottomLeft,
+      padding: const EdgeInsets.fromLTRB(Gap.page, 0, Gap.page, 6),
+      // The ground, black like the rows: solid so it hides the rows
+      // scrolling under the pinned header.
+      color: colors.ground,
+      child: Stack(
+        clipBehavior: Clip.none,
+        alignment: Alignment.bottomLeft,
+        children: [
+          // A short accent tick in the gutter marks where each day starts.
+          Positioned(
+            left: Gap.s - Gap.page,
+            bottom: 1,
+            child: Container(
+              width: 3,
+              height: 14,
+              decoration: BoxDecoration(
+                color: colors.accent,
+                borderRadius: BorderRadius.circular(2),
               ),
             ),
-            if (net != null) ...[
-              const SizedBox(width: 12),
-              // At most half the row, so a huge total never takes the date;
-              // it sits at the right edge, not beside the date.
-              ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: box.maxWidth / 2),
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerRight,
+          ),
+          LayoutBuilder(
+            builder: (context, box) => Row(
+              children: [
+                Expanded(
                   child: Text(
-                    net!,
-                    style: monoText(size: 14, color: colors.dim),
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: labelStyle?.copyWith(
+                      letterSpacing: 0.8,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
-              ),
-            ],
-          ],
-        ),
+                if (net != null) ...[
+                  const SizedBox(width: 12),
+                  // At most half the row, so a huge total never takes the
+                  // date; it sits at the right edge, not beside the date.
+                  ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: box.maxWidth / 2),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerRight,
+                      child: Text(
+                        net!,
+                        style: monoText(
+                          size: 14,
+                          color: netColor ?? colors.dim,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -140,6 +167,112 @@ class DayHeaderDelegate extends SliverPersistentHeaderDelegate {
   bool shouldRebuild(DayHeaderDelegate old) =>
       label != old.label ||
       net != old.net ||
+      netColor != old.netColor ||
       !identical(colors, old.colors) ||
       labelStyle != old.labelStyle;
+}
+
+/// The top of one day in History: the date as a title, how many transactions
+/// it holds, and the day's net in a tinted pill at the right. A hairline sits
+/// above every day but the first.
+class DaySummaryHeader extends StatelessWidget {
+  const DaySummaryHeader({
+    super.key,
+    required this.label,
+    required this.count,
+    required this.net,
+    required this.netCents,
+    required this.first,
+  });
+
+  final String label;
+  final int count;
+  final String net;
+  final int netCents;
+  final bool first;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.appColors;
+    final theme = Theme.of(context);
+    final tone = netCents > 0
+        ? c.received
+        : netCents < 0
+        ? c.spent
+        : c.dim;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (!first)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(Gap.page, Gap.s, Gap.page, 0),
+            child: Divider(height: 1, thickness: 1, color: c.hairline),
+          ),
+        Padding(
+          padding: EdgeInsets.fromLTRB(
+            Gap.page,
+            first ? Gap.l : Gap.m,
+            Gap.page,
+            4,
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Expanded(
+                child: Semantics(
+                  header: true,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        label,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.titleSmall,
+                      ),
+                      Text(
+                        count == 1 ? '1 transaction' : '$count transactions',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: c.dim,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              // At most half the row, so a huge total never takes the date.
+              LayoutBuilder(
+                builder: (context, _) => ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: MediaQuery.sizeOf(context).width / 2,
+                  ),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerRight,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: tone.withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(Radii.chip),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 5,
+                        ),
+                        child: Text(
+                          net,
+                          style: monoText(size: 14, color: tone),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
 }

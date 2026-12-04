@@ -3,8 +3,9 @@ name: Heisenbudget
 description: A calm bench instrument for personal money. Ruled readouts, tick scales, two charts (a spectrum and a trace), hairlines instead of shadows.
 colors:
   ink-ground: "#070A09"
-  ink-panel: "#0D1210"
-  ink-panel-high: "#131A17"
+  ink-panel: "#070A09"
+  ink-band: "#131313"
+  ink-panel-high: "#1C1C1C"
   ink-hairline: "#26302B"
   ink-outline: "#3A4742"
   ink-text: "#E6EDE9"
@@ -16,7 +17,8 @@ colors:
   ink-on-accent: "#04120B"
   bench-ground: "#F4F6F5"
   bench-panel: "#FFFFFF"
-  bench-panel-high: "#EBEFED"
+  bench-band: "#EEEEEE"
+  bench-panel-high: "#EBEBEB"
   bench-hairline: "#D5DCD8"
   bench-outline: "#B3BDB8"
   bench-text: "#0C1411"
@@ -144,7 +146,7 @@ components:
     backgroundColor: "{colors.ink-panel}"
     rounded: "{rounded.dialog}"
   menu:
-    backgroundColor: "{colors.ink-panel-high}"
+    backgroundColor: "{colors.ink-panel}"
     rounded: "{rounded.input}"
   navigation-bar:
     backgroundColor: "{colors.ink-ground}"
@@ -197,7 +199,7 @@ A green-cast ink ground with bone-white text, one amber, one green, and a ration
 
 ### Neutral
 - **Ink Ground** (#070A09): screen background, app bar, navigation bar.
-- **Ink Panel** (#0D1210) and **Ink Panel High** (#131A17): sheets and dialogs; menus, snackbars and selected or raised states.
+- **Ink Panel** (the ground, #070A09): sheets, dialogs and menus, black with a hairline edge. **Ink Band** (#131313, neutral grey, never tinted): the secondary tone that separates things on the ground (budget cards, Home notice cards, favorite chips, the History switch track; History itself stays on the black ground). **Ink Panel High** (#1C1C1C): snackbars, tooltips and raised states.
 - **Ink Hairline** (#26302B): every 1dp rule, divider and chip border. **Ink Outline** (#3A4742): input and outlined-button borders.
 - **Bone Text** (#E6EDE9), **Dim** (#8A9892) for secondary text, **Faint** (#56625C) for non-text marks only (ticks, leader dots, tile borders, empty-state icons).
 - **Error Coral** (#FF6B57 Ink, #C2321F Bench).
@@ -337,10 +339,10 @@ Theme mode: three-segment control (10dp, outlined, selected tinted), chips at la
 Sheet: Panel, 20dp top radius, hairline, drag handle in faint. Dialog: Panel, 16dp radius, hairline. A confirmation (`confirmAction`) scrolls its body and has Cancel plus one action; an action that removes or replaces data (delete, remove, merge, erase) is filled in the error colour, anything else (discard) in the accent. Menus and snackbars: Panel High, 10dp, hairline, floating snackbar with accent action. Inputs: 10dp outline, accent 1.5dp when focused, error colour on error, 14dp padding.
 
 ### Budgets
-The second tab (Home, Budgets, Insights, History, Settings): the **current period of every budget**, worst first, each a panel gauge: category tile and name, a dim period line ("Monthly · October 2026", "Weekly · Oct 12 – Oct 18, 2026", "Just this month · October 2026"), the amounts in 18sp mono ("$120.00 of $200.00"), a 10dp bar, then the words: what is left, "Almost: …" from 80 percent (warning icon, semibold), or "Over by …" (error icon, error colour, error border). The bar is the Spent amber; over the limit it turns the error colour **and** gets diagonal stripes, so colour is never the only signal. Repeating expenses still due show as a lighter segment after the spent part and a dim "Planned" line. Under it, dim: days left and about how much a day. Gauges read as one sentence for screen readers. A history icon in the app bar and a text link under the list jump to History's Budgets side. The editor sheet asks for the limit, the length (chips: Monthly, Custom; Custom adds a number field with a Days/Months dropdown on the same row, 1 to 365 days or 1 to 60 months, and quick picks: 1 week, Quarter (3 months), 1 year, Rest of this year, which is one run of days to Dec 31 and turns the one-time switch on; choosing any other length turns it back off unless the person set it themselves), a "Just this period" switch (off by default: it repeats), the first day of a run of days when one is being created, and offers the average. Home carries a single line (an icon, "2 over budget" or "All within budget", a chevron) that opens the tab; the error icon and bold words show trouble.
+The second tab (Home, Budgets, Insights, History, Settings): the **current period of every budget**, worst first, each a card in the band tone (red outline when over): category tile and name, a dim period line ("Monthly · October 2026", "Weekly · Oct 12 – Oct 18, 2026", "Just this month · October 2026"), the amounts in 18sp mono ("$120.00 of $200.00"), a 10dp bar, then the words: what is left, "Almost: …" from 80 percent (warning icon, semibold), or "Over by …" (error icon, error colour, error border). The bar is the Spent amber; over the limit it turns the error colour **and** gets diagonal stripes, so colour is never the only signal. Repeating expenses still due show as a lighter segment after the spent part and a dim "Planned" line. Under it, dim: days left and about how much a day. Gauges read as one sentence for screen readers. A history icon in the app bar and a text link under the list jump to History's Budgets side. The editor sheet asks for the limit, the length (chips: Monthly, Custom; Custom adds a number field with a Days/Months dropdown on the same row, 1 to 365 days or 1 to 60 months, and quick picks: 1 week, Quarter (3 months), 1 year, Rest of this year, which is one run of days to Dec 31 and turns the one-time switch on; choosing any other length turns it back off unless the person set it themselves), a "Just this period" switch (off by default: it repeats), the first day of a run of days when one is being created, and offers the average. Home carries a single line (an icon, "2 over budget" or "All within budget", a chevron) that opens the tab; the error icon and bold words show trouble.
 
 ### History pill and past budgets
-A rounded **Transactions | Budgets** switch (stadium shape, a 4dp-padded panel track with a hairline; the chosen side filled with the accent, label in the on-accent colour) sits directly under the app bar. Filter sits at the left and Sort at the right edge under it, belonging to the chosen side, each side keeping its own. The Budgets side lists finished periods under tonal month headers, as read-only compact gauges whose words are "Under by", "Over by" or "Used it all" (no "Almost", no days left). A period a later change or a stop cut short shows its real dates and ends its period line with "Ended early". The add key and the search icon appear on the Transactions side only.
+A rounded **Transactions | Budgets** switch (stadium shape, a 4dp-padded panel track with a hairline; the chosen side filled with the accent, label in the on-accent colour) sits directly under the app bar. Filter sits at the left and Sort at the right edge under it, belonging to the chosen side, each side keeping its own. The Budgets side lists finished periods under tonal month headers, as read-only compact gauges whose words are "Under by", "Over by" or "Used it all" (no "Almost", no days left). A period a later change or a stop cut short shows its real dates and ends its period line with "Ended early". The add key and the search icon appear on the Transactions side only. **Days** in History are told apart by cards, not full-width rules: a pinned date header on the black ground (semibold, letter-spaced, dim, with a short 3dp accent tick in the left gutter and the day's net at the right edge on every day, green for money in, amber for money out, dim at zero, always with its sign), then that day's rows in one rounded card in the band tone with a hairline outline. Rows inside a card are divided by an inset hairline, never after the last one. Titles may wrap to two lines.
 
 ### Section labels, the History pill and large text
 A section label (tracked caps) draws its hairline only when the whole label fits on one line beside it; at large text the label takes the line and wraps between words, never inside one. The History pill's two sides are one line each (48dp tall) and scale their text down rather than breaking a word. Both were found on a 360dp phone at 200% text with the real font, which the widget tests' wide test font does not reproduce: check new headings and pill-like controls on a device.

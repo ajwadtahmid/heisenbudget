@@ -1234,42 +1234,57 @@ void main() {
       await disposeEnv(tester, env);
     });
 
-    testWidgets('a one-entry day shows no repeated total; a busy day does', (
+    testWidgets('every day shows its total, coloured by money in or out', (
       tester,
     ) async {
       final env = await createEnv(tester);
       await addExpense(tester, env, 700, DateTime(2026, 10, 13)); // one entry
       await addExpense(tester, env, 100, DateTime(2026, 10, 12));
       await addExpense(tester, env, 250, DateTime(2026, 10, 12)); // two entries
+      await addIncome(tester, env, 5000, DateTime(2026, 10, 11));
       await tester.pumpWidget(wrap(env, const HistoryScreen()));
       await settle(tester);
-
-      expect(find.text('Tue, Oct 13, 2026'), findsOneWidget);
-      // The one-entry day's amount appears once (on its row), not twice.
-      expect(find.text(r'-$7.00'), findsOneWidget);
-      // The two-entry day gets a header total.
-      expect(find.text(r'-$3.50'), findsOneWidget);
-      await disposeEnv(tester, env);
-    });
-
-    testWidgets('day headers sit on the ground, with a hairline under them', (
-      tester,
-    ) async {
-      final env = await createEnv(tester);
-      await addExpense(tester, env, 700, DateTime(2026, 10, 13));
-      await tester.pumpWidget(wrap(env, const HistoryScreen()));
-      await settle(tester);
-      final header = find.ancestor(
-        of: find.text('Tue, Oct 13, 2026'),
-        matching: find.byType(Container),
-      );
-      final box = tester.widget<Container>(header.first);
-      final decoration = box.decoration as BoxDecoration;
       final colors = currentTheme(tester).extension<AppColors>()!;
-      expect(decoration.color, colors.ground);
-      expect(decoration.border, isNotNull);
+
+      Color? colorOf(String text, {required Finder within}) => tester
+          .widget<Text>(
+            find.descendant(of: within, matching: find.text(text)).first,
+          )
+          .style
+          ?.color;
+      final headers = find.byType(SliverPersistentHeader);
+
+      // A one-entry day repeats its row's amount in the header.
+      expect(find.text(r'-$7.00'), findsNWidgets(2));
+      expect(find.text(r'-$3.50'), findsOneWidget);
+      expect(colorOf(r'-$3.50', within: headers), colors.spent);
+      expect(colorOf(r'+$50.00', within: headers), colors.received);
       await disposeEnv(tester, env);
     });
+
+    testWidgets(
+      'day headers are black like the rows, with no rule under them',
+      (tester) async {
+        final env = await createEnv(tester);
+        await addExpense(tester, env, 700, DateTime(2026, 10, 13));
+        await tester.pumpWidget(wrap(env, const HistoryScreen()));
+        await settle(tester);
+        final header = find.ancestor(
+          of: find.text('Tue, Oct 13, 2026'),
+          matching: find.byType(Container),
+        );
+        final box = tester.widget<Container>(header.first);
+        final colors = currentTheme(tester).extension<AppColors>()!;
+        expect(box.color, colors.ground);
+        expect(box.decoration, isNull, reason: 'no border under the header');
+        // Sheets, dialogs and menus all use the panel colour.
+        final theme = currentTheme(tester);
+        expect(theme.bottomSheetTheme.backgroundColor, colors.panel);
+        expect(theme.dialogTheme.backgroundColor, colors.panel);
+        expect(theme.popupMenuTheme.color, colors.panel);
+        await disposeEnv(tester, env);
+      },
+    );
 
     testWidgets(
       'selected category chip: no checkmark over the icon, icon in accent',

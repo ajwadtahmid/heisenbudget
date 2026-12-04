@@ -21,6 +21,7 @@ class TransactionTile extends StatelessWidget {
     this.onLongPress,
     this.highlight,
     this.showDate = false,
+    this.showRule = true,
     this.contentPadding = const EdgeInsets.symmetric(horizontal: Gap.page),
   });
 
@@ -36,6 +37,10 @@ class TransactionTile extends StatelessWidget {
 
   /// Home shows the date under each row; History groups by day instead.
   final bool showDate;
+
+  /// The inset hairline under the row. History leaves it off the last row of
+  /// a day, so a line always means "same day".
+  final bool showRule;
 
   /// Horizontal inset of the row. Pass [EdgeInsets.zero] inside a list that
   /// already has its own padding.
@@ -68,10 +73,8 @@ class TransactionTile extends StatelessWidget {
       if (tx.note != null) tx.note!,
     ];
 
-    final amountText = Text(
-      amount,
-      style: monoText(size: 16, color: isIncome ? c.received : c.spent),
-    );
+    final channel = isIncome ? c.received : c.spent;
+    final amountText = Text(amount, style: monoText(size: 16, color: channel));
     // At large text the amount beside the title leaves it a few letters, so
     // the amount goes under the title and the title gets the whole row.
     final stacked = isLargeText(context);
@@ -99,48 +102,55 @@ class TransactionTile extends StatelessWidget {
           );
 
     return MergeSemantics(
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          border: Border(bottom: BorderSide(color: c.hairline)),
-        ),
-        child: ListTile(
-          onTap: onTap,
-          onLongPress: onLongPress,
-          contentPadding: contentPadding,
-          minVerticalPadding: 10,
-          leading: CategoryTile(
-            iconKey: category.icon,
-            archived: category.isArchived,
-          ),
-          title: HighlightedText(
-            heading,
-            query: highlight,
-            maxLines: stacked ? 2 : 1,
-          ),
-          subtitle: stacked
-              ? Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    FittedBox(fit: BoxFit.scaleDown, child: amountText),
-                    ?details,
-                  ],
-                )
-              : details,
-          trailing: stacked
-              ? null
-              : ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 150),
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerRight,
-                    child: amountText,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ListTile(
+            onTap: onTap,
+            onLongPress: onLongPress,
+            contentPadding: contentPadding,
+            minVerticalPadding: 10,
+            leading: CategoryTile(
+              iconKey: category.icon,
+              archived: category.isArchived,
+            ),
+            title: HighlightedText(heading, query: highlight, maxLines: 2),
+            subtitle: stacked
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      FittedBox(fit: BoxFit.scaleDown, child: amountText),
+                      ?details,
+                    ],
+                  )
+                : details,
+            trailing: stacked
+                ? null
+                : ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 150),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerRight,
+                      child: amountText,
+                    ),
                   ),
-                ),
-          titleTextStyle: theme.textTheme.bodyLarge?.copyWith(
-            color: c.text,
-            fontWeight: FontWeight.w500,
+            titleTextStyle: theme.textTheme.bodyLarge?.copyWith(
+              color: c.text,
+              fontWeight: FontWeight.w500,
+            ),
           ),
-        ),
+          // The rule under a row stops short of the screen edges, in line
+          // with the row's own padding.
+          if (showRule)
+            Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: contentPadding
+                    .resolve(Directionality.of(context))
+                    .left,
+              ),
+              child: Divider(height: 1, thickness: 1, color: c.hairline),
+            ),
+        ],
       ),
     );
   }

@@ -416,31 +416,33 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
     required bool loadingMore,
   }) {
     final c = context.appColors;
-    final theme = Theme.of(context);
     final largeText = isLargeText(context);
 
-    Widget row(TransactionWithCategory item) => Dismissible(
-      key: ValueKey('tx-${item.transaction.id}'),
-      direction: DismissDirection.endToStart,
-      background: Container(
-        color: c.error.withValues(alpha: 0.16),
-        alignment: Alignment.centerRight,
-        padding: const EdgeInsets.only(right: 24),
-        child: Icon(
-          Icons.delete_outline,
-          color: c.error,
-          semanticLabel: 'Delete',
-        ),
-      ),
-      onDismissed: (_) => _delete(item),
-      child: TransactionTile(
-        item: item,
-        currencySymbol: symbol,
-        highlight: ref.watch(searchQueryProvider),
-        onTap: () => showTransactionForm(context, editId: item.transaction.id),
-        onLongPress: () => showTransactionMenu(context, ref, item),
-      ),
-    );
+    Widget row(TransactionWithCategory item, {bool showRule = true}) =>
+        Dismissible(
+          key: ValueKey('tx-${item.transaction.id}'),
+          direction: DismissDirection.endToStart,
+          background: Container(
+            color: c.error.withValues(alpha: 0.16),
+            alignment: Alignment.centerRight,
+            padding: const EdgeInsets.only(right: 24),
+            child: Icon(
+              Icons.delete_outline,
+              color: c.error,
+              semanticLabel: 'Delete',
+            ),
+          ),
+          onDismissed: (_) => _delete(item),
+          child: TransactionTile(
+            item: item,
+            currencySymbol: symbol,
+            showRule: showRule,
+            highlight: ref.watch(searchQueryProvider),
+            onTap: () =>
+                showTransactionForm(context, editId: item.transaction.id),
+            onLongPress: () => showTransactionMenu(context, ref, item),
+          ),
+        );
 
     final slivers = <Widget>[];
     if (!groupByDay) {
@@ -462,37 +464,28 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
           net += _signed(items[end]);
           end++;
         }
-        final count = end - start;
         final day = items.sublist(start, end);
         slivers.add(
-          SliverMainAxisGroup(
-            slivers: [
-              SliverPersistentHeader(
-                pinned: true,
-                delegate: DayHeaderDelegate(
-                  // The year is left off at large text for this year's days:
-                  // with the day's total beside it, the date would be cut.
-                  label: formatDayHeader(
-                    fromIsoDate(date),
-                    withYear:
-                        !largeText ||
-                        fromIsoDate(date).year != ref.read(clockProvider).year,
-                  ),
-                  // A one-entry day's total would just repeat its row.
-                  net: count > 1
-                      ? formatMoney(net, symbol, showPlus: true)
-                      : null,
-                  colors: c,
-                  labelStyle: theme.textTheme.labelMedium?.copyWith(
-                    color: c.dim,
-                  ),
-                ),
+          SliverToBoxAdapter(
+            child: DaySummaryHeader(
+              // The year is left off at large text for this year's days.
+              label: formatDayHeader(
+                fromIsoDate(date),
+                withYear:
+                    !largeText ||
+                    fromIsoDate(date).year != ref.read(clockProvider).year,
               ),
-              SliverList.builder(
-                itemCount: day.length,
-                itemBuilder: (_, i) => row(day[i]),
-              ),
-            ],
+              count: day.length,
+              net: formatMoney(net, symbol, showPlus: true),
+              netCents: net,
+              first: start == 0,
+            ),
+          ),
+        );
+        slivers.add(
+          SliverList.builder(
+            itemCount: day.length,
+            itemBuilder: (_, i) => row(day[i], showRule: false),
           ),
         );
         start = end;
