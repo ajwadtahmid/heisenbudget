@@ -14,6 +14,7 @@ import 'package:heisenbudget/providers/backup_providers.dart';
 import 'test_helpers.dart';
 
 import 'package:heisenbudget/providers/budget_history_providers.dart';
+import 'package:heisenbudget/providers/trends_providers.dart';
 
 /// Stands in for the share sheet and the file picker.
 class FakeFileExchange extends FileExchange {
@@ -490,6 +491,8 @@ void main() {
     container.listen(historyModeProvider, (_, _) {});
     container.read(budgetHistoryFilterProvider.notifier).setTargets({7, 99});
     container.read(historyModeProvider.notifier).set(HistoryMode.budgets);
+    container.listen(trendCategoryProvider, (_, _) {});
+    container.read(trendCategoryProvider.notifier).set(7);
 
     await tapTile(tester, 'restore-backup');
     await tester.tap(find.byKey(const ValueKey('restore-confirm')));
@@ -497,6 +500,7 @@ void main() {
 
     expect(container.read(budgetHistoryFilterProvider).hasFilters, isFalse);
     expect(container.read(historyModeProvider), HistoryMode.transactions);
+    expect(container.read(trendCategoryProvider), isNull);
     await disposeEnv(tester, env);
   });
 

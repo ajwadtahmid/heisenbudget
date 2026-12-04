@@ -4,6 +4,7 @@ import '../data/repositories/transaction_repository.dart';
 import '../domain/budget.dart';
 import '../domain/trends.dart';
 import 'budget_providers.dart';
+import 'category_providers.dart';
 import 'database_providers.dart';
 import 'period_providers.dart';
 
@@ -76,6 +77,8 @@ final trendCategorySeriesProvider =
 final trendCategoryChoicesProvider =
     FutureProvider.family<List<CategoryHistory>, int>((ref, count) async {
       await ref.watch(transactionChangesProvider.future);
+      // Names and icons come with the rows, so a rename reads them again.
+      await ref.watch(allCategoriesProvider.future);
       final today = ref.watch(clockProvider);
       final startDay = ref.watch(monthStartDayProvider);
       final ranges = [
@@ -108,6 +111,7 @@ class TrendMovers {
 /// Null while there is too little history to say anything (fewer than two
 /// earlier months with something logged).
 final trendMoversProvider = FutureProvider<TrendMovers?>((ref) async {
+  await ref.watch(allCategoriesProvider.future);
   final totals = await ref.watch(trendTotalsProvider(6).future);
   final startDay = ref.watch(monthStartDayProvider);
   final finished = [
@@ -146,6 +150,7 @@ class TrendRecords {
 /// Null before the month has begun or when nothing was spent in it.
 final trendRecordsProvider = FutureProvider<TrendRecords?>((ref) async {
   await ref.watch(transactionChangesProvider.future);
+  await ref.watch(allCategoriesProvider.future);
   final today = ref.watch(clockProvider);
   final startDay = ref.watch(monthStartDayProvider);
   final range = BudgetMonth.containing(today, startDay).range(startDay);

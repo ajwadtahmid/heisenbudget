@@ -65,6 +65,20 @@ class SelectedPeriodNotifier extends Notifier<Period> {
       settingsProvider.select((s) => (s.weekMode, s.weekStartDay)),
       (_, next) => state = clampPeriod(state, next.$1, next.$2),
     );
+    // A new day moves a period that held yesterday on to the one holding
+    // today; a period the person stepped to or picked stays where it is.
+    ref.listen(clockProvider, (previous, today) {
+      if (previous == null) return;
+      final current = state;
+      if (!rangeOf(current, ref.read(settingsProvider)).contains(previous)) {
+        return;
+      }
+      if (current is ThisMonth) {
+        state = ThisMonth(today);
+      } else if (current is ThisWeek) {
+        state = ThisWeek(today);
+      }
+    });
     return ThisMonth(ref.read(clockProvider));
   }
 

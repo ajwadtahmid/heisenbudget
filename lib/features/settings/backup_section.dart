@@ -16,6 +16,7 @@ import '../../providers/backup_providers.dart';
 import '../../providers/budget_history_providers.dart';
 import '../../providers/navigation_providers.dart';
 import '../../providers/transaction_providers.dart';
+import '../../providers/trends_providers.dart';
 import '../../providers/history_providers.dart';
 import '../../providers/period_providers.dart';
 import '../../providers/settings_providers.dart';
@@ -325,6 +326,7 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
     ref.invalidate(historyModeProvider);
     ref.invalidate(budgetHistoryFilterProvider);
     ref.invalidate(budgetHistoryCountProvider);
+    ref.invalidate(trendCategoryProvider);
   }
 }
 

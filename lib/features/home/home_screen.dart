@@ -293,9 +293,10 @@ class HomeScreen extends ConsumerWidget {
   }
 }
 
-/// Never present cached/empty-derived money as a current successful read.
-T? _loaded<T>(AsyncValue<T> state) =>
-    state.hasError || state.isLoading ? null : state.value;
+/// A failed read shows nothing. A read that is only being redone (a new
+/// period) keeps the figures it had, so Home does not blink to "Loading"; the
+/// first read has none and shows it.
+T? _loaded<T>(AsyncValue<T> state) => state.hasError ? null : state.value;
 
 class _ReadStatus extends StatelessWidget {
   const _ReadStatus({

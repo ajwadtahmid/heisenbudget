@@ -402,4 +402,39 @@ void main() {
     expect(find.text('-\$12.34'), findsWidgets);
     await disposeEnv(tester, env);
   });
+
+  testWidgets('stepping to another period keeps the figures while the next '
+      'read is on its way', (tester) async {
+    final env = await createEnv(tester);
+    var reads = 0;
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          ...env.overrides,
+          periodSummaryProvider.overrideWith((ref) {
+            ref.watch(periodRangeProvider);
+            // The first period answers; the next one has not yet.
+            return reads++ == 0
+                ? Stream.value(
+                    const Summary(receivedCents: 100000, spentCents: 25000),
+                  )
+                : const Stream<Summary>.empty();
+          }),
+        ],
+        child: MaterialApp(theme: lightTheme(), home: const HomeScreen()),
+      ),
+    );
+    await settle(tester);
+    expect(find.textContaining('Loading'), findsNothing);
+
+    await tester.fling(
+      find.byKey(const ValueKey('period-swipe')),
+      const Offset(300, 0),
+      1500,
+    );
+    await settle(tester);
+    expect(reads, greaterThan(1));
+    expect(find.textContaining('Loading summary'), findsNothing);
+    await disposeEnv(tester, env);
+  });
 }
