@@ -12,6 +12,7 @@ import 'package:heisenbudget/data/repositories/transaction_repository.dart';
 import 'package:heisenbudget/domain/transaction_type.dart';
 import 'package:heisenbudget/features/shell/app_shell.dart';
 import 'package:heisenbudget/features/transaction_form/transaction_form_screen.dart';
+import 'package:heisenbudget/providers/app_info_providers.dart';
 import 'package:heisenbudget/providers/database_providers.dart';
 import 'package:heisenbudget/providers/period_providers.dart';
 import 'package:heisenbudget/providers/shortcut_providers.dart';
@@ -41,6 +42,9 @@ class FakeShortcutService extends ShortcutService {
   void choose(String type) => handler?.call(type);
 }
 
+/// The version the About page shows in tests.
+const testAppVersion = '9.8.7';
+
 /// Everything a widget test needs: an in-memory database, preferences and a
 /// fixed "today".
 class TestEnv {
@@ -59,6 +63,7 @@ class TestEnv {
     sharedPreferencesProvider.overrideWithValue(prefs),
     nowProvider.overrideWithValue(() => now),
     shortcutServiceProvider.overrideWithValue(shortcuts),
+    appVersionProvider.overrideWith((ref) async => testAppVersion),
   ];
 }
 

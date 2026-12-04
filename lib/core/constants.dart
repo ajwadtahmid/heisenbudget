@@ -17,9 +17,6 @@ const privacyPolicyUrl =
 /// icons are made from (`tools/make_icon_from_logo.py` draws `logo.svg`).
 const appLogoAsset = 'assets/logos/logo.png';
 
-/// Keep in sync with `version:` in pubspec.yaml (no package_info_plus).
-const appVersion = '1.1.0';
-
 /// The years a stored date may fall in. Backups accept this whole span, so
 /// every date picker offers it too (a restored date must always be editable).
 const minDataYear = 1900;

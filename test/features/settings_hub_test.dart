@@ -367,7 +367,7 @@ void main() {
       await tester.ensureVisible(find.byKey(const ValueKey('settings-about')));
       await tester.pump();
       expect(find.text('About Heisenbudget'), findsOneWidget);
-      expect(summaryOf(tester, 'settings-about'), 'Version $appVersion');
+      expect(summaryOf(tester, 'settings-about'), 'Version $testAppVersion');
       for (final key in [
         'settings-version',
         'settings-data-kept',
@@ -395,7 +395,7 @@ void main() {
           tester.widget<Text>(find.byKey(const ValueKey('about-name'))).data,
           'Heisenbudget',
         );
-        expect(find.text('Version $appVersion'), findsOneWidget);
+        expect(find.text('Version $testAppVersion'), findsOneWidget);
         expect(
           find.textContaining('private expense and income tracker'),
           findsOneWidget,
@@ -475,7 +475,7 @@ void main() {
 
       expect(find.byType(LicensePage), findsOneWidget);
       expect(find.text(appName), findsWidgets);
-      expect(find.text(appVersion), findsOneWidget);
+      expect(find.text(testAppVersion), findsOneWidget);
       await disposeEnv(tester, env);
     });
 

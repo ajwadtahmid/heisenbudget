@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/constants.dart';
 import '../../domain/week_mode.dart';
+import '../../providers/app_info_providers.dart';
 import '../../providers/category_providers.dart';
 import '../../providers/favorite_providers.dart';
 import '../../providers/recurring_providers.dart';
@@ -39,6 +40,7 @@ class SettingsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(settingsProvider);
+    final version = ref.watch(appVersionProvider).value;
     final categories = ref.watch(allCategoriesProvider).value ?? const [];
     final rules = ref.watch(recurringRulesProvider).value ?? const [];
     final favorites = ref.watch(favoritesProvider).value ?? const [];
@@ -120,7 +122,7 @@ class SettingsScreen extends ConsumerWidget {
                 key: const ValueKey('settings-about'),
                 icon: Icons.info_outline,
                 title: 'About $appName',
-                summary: 'Version $appVersion',
+                summary: version == null ? '' : 'Version $version',
                 chevron: true,
                 onTap: () => pushSettingsPage(context, const AboutScreen()),
               ),

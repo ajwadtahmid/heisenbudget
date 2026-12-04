@@ -21,7 +21,6 @@ void main() {
       'firebase_',
       'sentry',
       'google_fonts:',
-      'package_info_plus:',
       'url_launcher:',
     ];
     for (final name in banned) {
@@ -65,15 +64,6 @@ void main() {
       }
     }
     expect(offenders, isEmpty);
-  });
-
-  test('appVersion matches the version in pubspec.yaml', () {
-    final pubspec = File('pubspec.yaml').readAsStringSync();
-    final version = RegExp(
-      r'^version:\s*([^+\s]+)',
-      multiLine: true,
-    ).firstMatch(pubspec)!;
-    expect(appVersion, version.group(1));
   });
 
   test('the app name is Heisenbudget everywhere users can see it', () {

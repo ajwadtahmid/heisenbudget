@@ -1,14 +1,16 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/constants.dart';
 import '../../core/design/section_label.dart';
 import '../../core/theme.dart';
+import '../../providers/app_info_providers.dart';
 import '../shared/app_logo.dart';
 
 /// What the app is, which version, where the privacy policy is, and how the
 /// data is kept.
-class AboutScreen extends StatelessWidget {
+class AboutScreen extends ConsumerWidget {
   const AboutScreen({super.key});
 
   Future<void> _copyLink(BuildContext context) async {
@@ -20,7 +22,8 @@ class AboutScreen extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final version = ref.watch(appVersionProvider).value;
     final theme = Theme.of(context);
     final c = context.appColors;
     const kept = [
@@ -78,7 +81,7 @@ class AboutScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: Gap.xs),
                     Text(
-                      'Version $appVersion',
+                      version == null ? '' : 'Version $version',
                       key: const ValueKey('about-version'),
                       style: monoText(size: 14, color: c.dim),
                     ),
@@ -134,7 +137,7 @@ class AboutScreen extends StatelessWidget {
               onPressed: () => showLicensePage(
                 context: context,
                 applicationName: appName,
-                applicationVersion: appVersion,
+                applicationVersion: version,
               ),
               icon: const Icon(Icons.description_outlined),
               label: const Text('View licences'),
