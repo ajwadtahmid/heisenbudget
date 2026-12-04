@@ -4,6 +4,30 @@ import 'package:heisenbudget/domain/date_range.dart';
 import 'package:heisenbudget/domain/recurrence.dart';
 
 DateTime d(int y, int m, int day) => DateTime(y, m, day);
+
+/// The period just after [range].
+DateRange nextRange(DateRange range, BudgetUnit unit, int monthStartDay) {
+  if (unit.inMonths) {
+    final first = BudgetMonth.containing(
+      range.start,
+      monthStartDay,
+    ).shift(unit.months);
+    return DateRange(
+      first.range(monthStartDay).start,
+      first.shift(unit.months - 1).range(monthStartDay).end,
+    );
+  }
+  final start = d(
+    range.start.year,
+    range.start.month,
+    range.start.day + unit.days,
+  );
+  return DateRange(
+    start,
+    d(start.year, start.month, start.day + unit.days - 1),
+  );
+}
+
 BudgetMonth bm(int y, int m) => BudgetMonth(y, m);
 
 void main() {

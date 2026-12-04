@@ -237,19 +237,6 @@ DateRange previousRange(DateRange range, BudgetUnit unit, int monthStartDay) {
   return DateRange(start, _addDays(start, unit.days - 1));
 }
 
-/// The period just after [range].
-DateRange nextRange(DateRange range, BudgetUnit unit, int monthStartDay) {
-  if (unit.inMonths) {
-    return _monthsRange(
-      BudgetMonth.containing(range.start, monthStartDay).shift(unit.months),
-      unit.months,
-      monthStartDay,
-    );
-  }
-  final start = _addDays(range.start, unit.days);
-  return DateRange(start, _addDays(start, unit.days - 1));
-}
-
 /// One stored limit. From [start] (the first day of its first period) the
 /// limit for [categoryId] (null = all spending) is [amountCents], repeating
 /// every [unit] or, when [repeats] is false, for that one period only. A

@@ -21,11 +21,6 @@ Future<TestEnv> withTransactions(WidgetTester tester, int n) async {
   return env;
 }
 
-Future<void> openHome(WidgetTester tester, TestEnv env) async {
-  await tester.pumpWidget(wholeApp(env));
-  await settle(tester);
-}
-
 void main() {
   const tips = ValueKey('quick-tips');
 

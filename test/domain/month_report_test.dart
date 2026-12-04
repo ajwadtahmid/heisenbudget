@@ -21,6 +21,10 @@ BudgetPeriodResult result(int? id, String name, int limit, int spent) =>
     (id: id, name: name, spentCents: spent);
 
 void main() {
+  // The month a report on [today] is about: the last finished budget month.
+  BudgetMonth reportMonthFor(DateTime today, int startDay) =>
+      BudgetMonth.containing(today, startDay).shift(-1);
+
   group('reportMonthFor', () {
     test('is the budget month before the one holding today', () {
       expect(reportMonthFor(d(2026, 10, 3), 1).key, '2026-09');

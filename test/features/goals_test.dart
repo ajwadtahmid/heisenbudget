@@ -67,14 +67,6 @@ Future<void> enter(WidgetTester tester, String key, String text) async {
   await tester.pump();
 }
 
-Future<void> tapKey(WidgetTester tester, String key) async {
-  final finder = find.byKey(ValueKey(key));
-  await tester.ensureVisible(finder);
-  await tester.pump();
-  await tester.tap(finder);
-  await settle(tester);
-}
-
 void main() {
   group('Goals on the Insights tab', () {
     final row = find.byKey(const ValueKey('insights-goals'));

@@ -576,8 +576,6 @@ void main() {
       await tester.pumpWidget(
         selector(ThisMonth(DateTime(2026, 10, 15)), (_) {}),
       );
-      expect(find.byKey(const ValueKey('step-forward')), findsNothing);
-      expect(find.byKey(const ValueKey('step-back')), findsNothing);
       expect(find.byIcon(Icons.chevron_left), findsNothing);
       expect(find.byIcon(Icons.chevron_right), findsNothing);
     });

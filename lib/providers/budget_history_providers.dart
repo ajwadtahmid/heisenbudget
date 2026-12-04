@@ -116,9 +116,6 @@ class BudgetHistoryFilter {
     ResultFilter.within => r != BudgetResult.over,
   };
 
-  bool accepts(PastBudget b) =>
-      acceptsKind(b.entry, b.categoryId) && acceptsResult(b.result);
-
   /// Whether the filter or the sort needs what was spent to decide, so every
   /// period has to be totalled, not only the ones on the page.
   bool get needsSpending =>

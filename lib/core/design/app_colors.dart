@@ -78,9 +78,6 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color accent;
   final Color onAccent;
 
-  /// Kept for older call sites: warnings share the Spent channel.
-  Color get warning => spent;
-
   static const _darkGround = Color(0xFF070A09);
   static const _lightGround = Color(0xFFF4F6F5);
 

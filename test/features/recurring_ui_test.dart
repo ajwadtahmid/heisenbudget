@@ -74,21 +74,6 @@ Future<List<RecurringRuleRow>> allRules(
   ))!;
 }
 
-Future<void> goToTab(WidgetTester tester, String label) async {
-  await tester.tap(
-    find.descendant(of: find.byType(NavigationBar), matching: find.text(label)),
-  );
-  await settle(tester);
-}
-
-Future<void> tapKey(WidgetTester tester, String key) async {
-  final finder = find.byKey(ValueKey(key));
-  await tester.ensureVisible(finder);
-  await tester.pump();
-  await tester.tap(finder);
-  await settle(tester);
-}
-
 Future<void> openRecurringList(WidgetTester tester) async {
   await goToTab(tester, 'Settings');
   await tapKey(tester, 'manage-recurring');

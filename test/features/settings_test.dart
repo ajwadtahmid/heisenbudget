@@ -4,18 +4,6 @@ import 'package:heisenbudget/domain/transaction_type.dart';
 
 import 'test_helpers.dart';
 
-Future<void> goToTab(WidgetTester tester, String label) async {
-  // A page opened from Settings covers the tab bar: go back to it first.
-  for (var i = 0; i < 3 && find.byType(NavigationBar).evaluate().isEmpty; i++) {
-    await tester.pageBack();
-    await settle(tester);
-  }
-  await tester.tap(
-    find.descendant(of: find.byType(NavigationBar), matching: find.text(label)),
-  );
-  await settle(tester);
-}
-
 String _balance(WidgetTester tester) =>
     tester.widget<Text>(find.byKey(const ValueKey('balance'))).data!;
 
@@ -36,11 +24,6 @@ void main() {
 
     expect(find.byKey(const ValueKey('currency-dropdown')), findsOneWidget);
     expect(find.text('\$ US Dollar (USD)'), findsOneWidget);
-    expect(
-      find.byKey(const ValueKey('currency-field')),
-      findsNothing,
-      reason: 'no free-text symbol field any more',
-    );
     await disposeEnv(tester, env);
   });
 
@@ -98,7 +81,6 @@ void main() {
     await goToTab(tester, 'Settings');
 
     expect(find.textContaining('Starting balance'), findsNothing);
-    expect(find.byKey(const ValueKey('starting-balance-tile')), findsNothing);
     await disposeEnv(tester, env);
   });
 

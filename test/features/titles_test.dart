@@ -45,13 +45,6 @@ Future<List<TransactionRow>> allTx(WidgetTester tester, TestEnv env) async {
   ))!;
 }
 
-Future<void> goToTab(WidgetTester tester, String label) async {
-  await tester.tap(
-    find.descendant(of: find.byType(NavigationBar), matching: find.text(label)),
-  );
-  await settle(tester);
-}
-
 String fieldText(WidgetTester tester, String key) =>
     tester.widget<TextFormField>(find.byKey(ValueKey(key))).controller!.text;
 

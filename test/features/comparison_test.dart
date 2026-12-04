@@ -16,11 +16,6 @@ String? deltaText(WidgetTester tester, String key) {
       : tester.widget<Text>(finder.first).data;
 }
 
-Future<void> openHome(WidgetTester tester, TestEnv env) async {
-  await tester.pumpWidget(wholeApp(env));
-  await settle(tester);
-}
-
 void main() {
   testWidgets(
     'in progress: this month so far against the same days last month',
@@ -150,7 +145,6 @@ void main() {
       await addExpense(tester, env, 5000, d(2026, 9, 5));
       await addExpense(tester, env, 5000, d(2026, 10, 5));
       await openHome(tester, env);
-      expect(find.byKey(const ValueKey('delta-net')), findsNothing);
       expect(deltaText(tester, 'delta-spent'), '= about the same vs Sep 1–15');
       expect(find.byKey(const ValueKey('delta-received')), findsNothing);
       await disposeEnv(tester, env);

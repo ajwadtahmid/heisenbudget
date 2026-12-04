@@ -53,11 +53,6 @@ Future<TestEnv> withHistory(
   return env;
 }
 
-Future<void> openHome(WidgetTester tester, TestEnv env) async {
-  await tester.pumpWidget(wholeApp(env));
-  await settle(tester);
-}
-
 Future<void> openTrendsPage(WidgetTester tester, TestEnv env) async {
   await tester.pumpWidget(wrap(env, const MoneyScreen()));
   await settle(tester);
@@ -536,13 +531,6 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('insights-trends')));
       await settle(tester);
       expect(find.byType(TrendsScreen), findsOneWidget);
-      await disposeEnv(tester, env);
-    });
-
-    testWidgets('Home no longer carries a trend glance', (tester) async {
-      final env = await withHistory(tester);
-      await openHome(tester, env);
-      expect(find.byKey(const ValueKey('trend-glance')), findsNothing);
       await disposeEnv(tester, env);
     });
   });

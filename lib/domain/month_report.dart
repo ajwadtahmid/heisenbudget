@@ -13,10 +13,6 @@ const reportNoticeDays = 7;
 /// How many finished months the Reports list offers.
 const reportMonthsListed = 12;
 
-/// The month the report is about on [today]: the last finished budget month.
-BudgetMonth reportMonthFor(DateTime today, int startDay) =>
-    BudgetMonth.containing(today, startDay).shift(-1);
-
 /// The report Home should announce on [today], or null: only in the first
 /// [reportNoticeDays] days of a budget month, and not once that month's report
 /// (or a later one) has been opened. [seenMonth] is a budget month key such as

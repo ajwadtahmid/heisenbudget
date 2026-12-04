@@ -199,7 +199,6 @@ void main() {
       expect(mid.ground, isNot(AppColors.dark.ground));
       expect(AppColors.dark.lerp(null, 0.5), AppColors.dark);
       expect(AppColors.dark.copyWith(spent: Colors.black).spent, Colors.black);
-      expect(AppColors.dark.warning, AppColors.dark.spent);
     });
   });
 

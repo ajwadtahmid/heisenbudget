@@ -10,13 +10,6 @@ import 'test_helpers.dart';
 
 DateTime d(int y, int m, int day) => DateTime(y, m, day);
 
-Future<void> goToTab(WidgetTester tester, String label) async {
-  await tester.tap(
-    find.descendant(of: find.byType(NavigationBar), matching: find.text(label)),
-  );
-  await settle(tester);
-}
-
 /// Types into the search box and waits out the typing pause.
 Future<void> typeQuery(WidgetTester tester, String text) async {
   await tester.enterText(find.byKey(const ValueKey('search-field')), text);

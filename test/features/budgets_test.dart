@@ -16,17 +16,6 @@ import 'test_helpers.dart';
 
 DateTime d(int y, int m, int day) => DateTime(y, m, day);
 
-Future<void> goToTab(WidgetTester tester, String label) async {
-  for (var i = 0; i < 3 && find.byType(NavigationBar).evaluate().isEmpty; i++) {
-    await tester.pageBack();
-    await settle(tester);
-  }
-  await tester.tap(
-    find.descendant(of: find.byType(NavigationBar), matching: find.text(label)),
-  );
-  await settle(tester);
-}
-
 Future<int> catId(WidgetTester tester, TestEnv env, String name) =>
     categoryId(tester, env, name, TransactionType.expense);
 
@@ -70,14 +59,6 @@ Future<List<BudgetLimitRow>> limitRows(
     env.db.budgetLimits,
   )..orderBy([(l) => OrderingTerm.asc(l.id)])).get(),
 ))!;
-
-Future<void> tapKey(WidgetTester tester, String key) async {
-  final finder = find.byKey(ValueKey(key));
-  await tester.ensureVisible(finder);
-  await tester.pump();
-  await tester.tap(finder);
-  await settle(tester);
-}
 
 /// Opens the editor for a new limit on a category.
 Future<void> startNewLimit(
@@ -125,14 +106,6 @@ void main() {
       await openBudgets(tester, env);
       expect(find.textContaining('No budgets right now.'), findsOneWidget);
       expect(find.text('Set a limit'), findsOneWidget);
-      await disposeEnv(tester, env);
-    });
-
-    testWidgets('there is no month menu any more', (tester) async {
-      final env = await createEnv(tester);
-      await limit(tester, env, 'Food', 20000);
-      await openBudgets(tester, env);
-      expect(find.byKey(const ValueKey('budget-month-menu')), findsNothing);
       await disposeEnv(tester, env);
     });
   });
@@ -194,12 +167,6 @@ void main() {
         isFalse,
       );
       expect(find.text('Just this period'), findsOneWidget);
-      expect(
-        find.byKey(const ValueKey('budget-from-this')),
-        findsNothing,
-        reason: 'no this/next choice',
-      );
-      expect(find.byKey(const ValueKey('budget-from-next')), findsNothing);
       await disposeEnv(tester, env);
     });
 

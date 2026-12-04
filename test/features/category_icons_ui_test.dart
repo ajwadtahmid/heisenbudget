@@ -13,18 +13,6 @@ Future<void> tapIcon(WidgetTester tester, String key) async {
   await tester.pump();
 }
 
-Future<void> goToTab(WidgetTester tester, String label) async {
-  // A page opened from Settings covers the tab bar: go back to it first.
-  for (var i = 0; i < 3 && find.byType(NavigationBar).evaluate().isEmpty; i++) {
-    await tester.pageBack();
-    await settle(tester);
-  }
-  await tester.tap(
-    find.descendant(of: find.byType(NavigationBar), matching: find.text(label)),
-  );
-  await settle(tester);
-}
-
 Future<void> openCategoryManager(WidgetTester tester) async {
   await goToTab(tester, 'Settings');
   // On a small screen at large text the row may start below the fold.

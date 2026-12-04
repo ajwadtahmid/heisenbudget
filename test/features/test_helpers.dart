@@ -239,3 +239,31 @@ Future<void> openSettingsPage(WidgetTester tester, String which) async {
   await tester.tap(row);
   await settle(tester);
 }
+
+/// Opens the whole app on Home.
+Future<void> openHome(WidgetTester tester, TestEnv env) async {
+  await tester.pumpWidget(wholeApp(env));
+  await settle(tester);
+}
+
+/// Taps the tab called [label]. A page pushed from Settings covers the tab
+/// bar, so this goes back to the bar first.
+Future<void> goToTab(WidgetTester tester, String label) async {
+  for (var i = 0; i < 3 && find.byType(NavigationBar).evaluate().isEmpty; i++) {
+    await tester.pageBack();
+    await settle(tester);
+  }
+  await tester.tap(
+    find.descendant(of: find.byType(NavigationBar), matching: find.text(label)),
+  );
+  await settle(tester);
+}
+
+/// Scrolls the widget with [key] into view and taps it.
+Future<void> tapKey(WidgetTester tester, String key) async {
+  final finder = find.byKey(ValueKey(key));
+  await tester.ensureVisible(finder);
+  await tester.pump();
+  await tester.tap(finder);
+  await settle(tester);
+}

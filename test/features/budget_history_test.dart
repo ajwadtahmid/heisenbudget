@@ -10,17 +10,6 @@ import 'test_helpers.dart';
 
 DateTime d(int y, int m, int day) => DateTime(y, m, day);
 
-Future<void> goToTab(WidgetTester tester, String label) async {
-  for (var i = 0; i < 3 && find.byType(NavigationBar).evaluate().isEmpty; i++) {
-    await tester.pageBack();
-    await settle(tester);
-  }
-  await tester.tap(
-    find.descendant(of: find.byType(NavigationBar), matching: find.text(label)),
-  );
-  await settle(tester);
-}
-
 Future<int> catId(WidgetTester tester, TestEnv env, String name) =>
     categoryId(tester, env, name, TransactionType.expense);
 

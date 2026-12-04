@@ -386,21 +386,6 @@ class TransactionRepository {
     return row.read(total) ?? 0;
   }
 
-  /// [spentInRange], kept up to date as transactions change.
-  Stream<int> watchSpentInRange(DateRange range, {int? categoryId}) {
-    final total = _t.amountCents.sum();
-    final query = _db.selectOnly(_t)
-      ..addColumns([total])
-      ..where(
-        _t.type.equalsValue(TransactionType.expense) &
-            _inRange(range) &
-            (categoryId == null
-                ? const Constant(true)
-                : _t.categoryId.equals(categoryId)),
-      );
-    return query.watchSingle().map((row) => row.read(total) ?? 0);
-  }
-
   /// Expenses for each of [keys] (a range and a category, or null for all),
   /// in the same order. One query for many figures, so a whole page of past
   /// budgets is counted at once.

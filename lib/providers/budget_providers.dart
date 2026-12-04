@@ -370,7 +370,6 @@ class PastBudget {
   final bool endedEarly;
 
   BudgetUnit get unit => entry.unit;
-  bool get isOneTime => !entry.repeats;
 
   BudgetResult get result => spent > limit
       ? BudgetResult.over

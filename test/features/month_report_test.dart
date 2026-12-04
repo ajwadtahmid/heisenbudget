@@ -59,11 +59,6 @@ Future<void> limit(
   );
 }
 
-Future<void> openHome(WidgetTester tester, TestEnv env) async {
-  await tester.pumpWidget(wholeApp(env));
-  await settle(tester);
-}
-
 Future<void> openReport(WidgetTester tester, TestEnv env) async {
   await tester.pumpWidget(wrap(env, const MonthReportScreen(month: september)));
   await settle(tester);

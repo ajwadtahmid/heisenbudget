@@ -1,5 +1,4 @@
 // PURE DART: no Flutter imports. The numbers behind Trends.
-import 'dart:math' as math;
 
 import 'budget.dart';
 import 'category_spend.dart' show purityPermille;
@@ -63,60 +62,6 @@ List<MonthTotals> monthTotalsOf(
         inProgress: !day.isAfter(months[i].range(startDay).end),
       ),
   ];
-}
-
-/// How the last finished month's spending sits against the months before it.
-class SpendComparison {
-  const SpendComparison({
-    required this.month,
-    required this.averageCents,
-    required this.percent,
-    required this.monthsAveraged,
-  });
-
-  /// The last finished month.
-  final MonthTotals month;
-
-  /// The average spent in the [monthsAveraged] months before it.
-  final int averageCents;
-
-  /// Above (positive) or below (negative) that average, in whole percent.
-  final int percent;
-  final int monthsAveraged;
-}
-
-/// The last finished month against the average of up to [lookBack] months
-/// before it. Months before anything was logged are left out of the average
-/// (a new user's empty past is not "saving"). Null when there is no finished
-/// month with one earlier month to compare with, or the average is zero.
-SpendComparison? compareLastMonth(
-  List<MonthTotals> totals, {
-  int lookBack = 5,
-}) {
-  final finished = [
-    for (final t in totals)
-      if (!t.inProgress) t,
-  ];
-  if (finished.length < 2) return null;
-  final last = finished.last;
-  final before = finished
-      .sublist(math.max(0, finished.length - 1 - lookBack), finished.length - 1)
-      .skipWhile((t) => t.isEmpty)
-      .toList();
-  if (before.isEmpty) return null;
-  final total = before.fold<int>(0, (sum, t) => sum + t.spentCents);
-  final average = (total + before.length ~/ 2) ~/ before.length;
-  if (average == 0) return null;
-  final delta = last.spentCents - average;
-  // Rounded to the nearest whole percent, away from zero on a tie.
-  final percent =
-      (delta * 100 + (delta >= 0 ? average ~/ 2 : -(average ~/ 2))) ~/ average;
-  return SpendComparison(
-    month: last,
-    averageCents: average,
-    percent: percent,
-    monthsAveraged: before.length,
-  );
 }
 
 /// What was spent in one category in a run of months (newest first).

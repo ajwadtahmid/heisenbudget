@@ -11,18 +11,6 @@ import 'package:heisenbudget/features/home/home_screen.dart';
 
 import 'test_helpers.dart';
 
-Future<void> goToTab(WidgetTester tester, String label) async {
-  // A page opened from Settings covers the tab bar: go back to it first.
-  for (var i = 0; i < 3 && find.byType(NavigationBar).evaluate().isEmpty; i++) {
-    await tester.pageBack();
-    await settle(tester);
-  }
-  await tester.tap(
-    find.descendant(of: find.byType(NavigationBar), matching: find.text(label)),
-  );
-  await settle(tester);
-}
-
 /// Scrolls a Settings control into view first: the page is long.
 Future<void> tapScrolled(WidgetTester tester, Finder finder) async {
   await tester.ensureVisible(finder);

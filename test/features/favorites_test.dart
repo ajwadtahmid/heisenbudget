@@ -12,13 +12,6 @@ import 'test_helpers.dart';
 
 DateTime d(int y, int m, int day) => DateTime(y, m, day);
 
-Future<void> goToTab(WidgetTester tester, String label) async {
-  await tester.tap(
-    find.descendant(of: find.byType(NavigationBar), matching: find.text(label)),
-  );
-  await settle(tester);
-}
-
 Future<List<TransactionRow>> allTx(WidgetTester tester, TestEnv env) async {
   return (await tester.runAsync(
     () => (env.db.select(
@@ -57,14 +50,6 @@ Future<int> addFavorite(
 
 Future<void> longPressRow(WidgetTester tester, String key) async {
   await tester.longPress(find.byKey(ValueKey(key)));
-  await settle(tester);
-}
-
-Future<void> tapKey(WidgetTester tester, String key) async {
-  final finder = find.byKey(ValueKey(key));
-  await tester.ensureVisible(finder);
-  await tester.pump();
-  await tester.tap(finder);
   await settle(tester);
 }
 
