@@ -405,8 +405,8 @@ class _EraseWarningDialog extends StatelessWidget {
       title: const Text('Erase everything?'),
       content: const Text(
         'This deletes every transaction, category, repeating transaction, '
-        'favorite and setting on this phone, then starts the app over. It '
-        'cannot be undone.\n\nBack up first if you might want any of it '
+        'favorite, budget limit, savings goal and setting on this phone, then '
+        'starts the app over. It cannot be undone.\n\nBack up first if you might want any of it '
         'back.',
       ),
       actions: [

@@ -9,6 +9,7 @@ import 'package:heisenbudget/data/repositories/favorite_repository.dart';
 import 'package:heisenbudget/data/repositories/recurring_repository.dart';
 import 'package:heisenbudget/data/repositories/transaction_repository.dart';
 import 'package:heisenbudget/domain/recurrence.dart';
+import 'package:heisenbudget/features/settings/about_screen.dart';
 import 'package:heisenbudget/features/settings/settings_screen.dart';
 import 'package:heisenbudget/domain/transaction_type.dart';
 import 'package:heisenbudget/providers/backup_providers.dart';
@@ -519,6 +520,17 @@ void main() {
     });
   });
 
+  testWidgets('About names every file that can leave the phone', (
+    tester,
+  ) async {
+    final env = await createEnv(tester);
+    await tester.pumpWidget(wrap(env, const AboutScreen()));
+    await settle(tester);
+    expect(find.textContaining('month-end report'), findsOneWidget);
+    expect(find.textContaining('a folder you pick'), findsOneWidget);
+    await disposeEnv(tester, env);
+  });
+
   group('Erase everything', () {
     Future<void> seed(WidgetTester tester, TestEnv env) async {
       await addExpense(tester, env, 450, DateTime(2026, 10, 5), note: 'Latte');
@@ -550,6 +562,7 @@ void main() {
       await tapRow(tester, 'erase-everything');
       expect(find.text('Erase everything?'), findsOneWidget);
       expect(find.textContaining('cannot be undone'), findsOneWidget);
+      expect(find.textContaining('budget limit, savings goal'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('erase-cancel')));
       await settle(tester);
       expect(await txCount(tester, env), 1);

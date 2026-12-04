@@ -234,12 +234,12 @@ Only `drift` generates code (`build_runner`); Riverpod is written by hand.
 - **No login, no account.** Nothing to sign up for and nothing to sign in to.
 - **No network.** The app does not ask for the internet permission, and has no analytics SDK, no advertising ID and no crash-reporting service. Heisenbudget never sends anything anywhere: no server, no third-party service.
 - **Stored on your device.** Your transactions, categories, budgets, goals, favorites, repeating rules and settings live in a local database and preferences, and the app never uploads them.
-- **They leave the phone in two ways.** When you export a backup or a CSV (you choose where it goes), and through your phone's own backup, which the app does not control:
+- **They leave the phone in two ways.** When you export a backup, a CSV or the picture of a month-end report (you choose where it goes), and through your phone's own backup, which the app does not control:
   - **Android:** if Google's automatic backup is on, the app's database and preferences can be copied to your Google account and restored on a new phone.
   - **iPhone:** if iCloud Backup (or a computer backup) is on, the app's data is included and restored onto a new device.
 
   That copy is held by Google or Apple under their terms; the developer cannot see it. Turn the phone's backup off in the phone's settings if you do not want it. Erase everything and deleting the app do not delete older copies in those backups.
-- **Backup and CSV files are not encrypted.** App and Android sharing-cache copies expire after about ten minutes while the app runs; expired copies are also cleaned on launch or resume. Cleanup failures during Erase are reported for retry. Files saved to another app or folder and older OS backups are outside this cleanup. Keep the files you keep somewhere you trust.
+- **Backup, CSV and report picture files are not encrypted.** App and Android sharing-cache copies expire after about ten minutes while the app runs; expired copies are also cleaned on launch or resume. Cleanup failures during Erase are reported for retry. Files saved to another app or folder and older OS backups are outside this cleanup. Keep the files you keep somewhere you trust.
 - **Recovery copies.** A pre-update copy is pruned on launch once at least fourteen days old. An interrupted restore can retain original files/settings until recovery completes or you confirm Erase.
 - **Diagnostics.** App error handlers log event/type information without raw exception text, financial values or database parameters.
 - **Privacy policy.** The full policy is published at the address shown in the app's About screen.

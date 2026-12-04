@@ -457,28 +457,27 @@ void main() {
     await disposeEnv(tester, env);
   });
 
-  testWidgets('delete from edit mode asks first, then removes it', (
+  testWidgets('delete from edit mode removes it at once, with Undo', (
     tester,
   ) async {
     final env = await createEnv(tester);
     final id = await addExpense(tester, env, 999, DateTime(2026, 10, 3));
-    await openForm(tester, env, editId: id);
+    // The whole app, so Undo has the app-wide snackbar host the menu uses.
+    await tester.pumpWidget(wholeApp(env));
+    await settle(tester);
+    await tester.tap(find.byKey(ValueKey('recent-$id')));
+    await settle(tester);
 
     await tester.tap(find.byTooltip('Delete'));
     await settle(tester);
-    expect(find.text('Delete transaction?'), findsOneWidget);
-
-    // Cancel keeps it.
-    await tester.tap(find.text('Cancel'));
-    await settle(tester);
-    expect(await savedTransactions(tester, env), hasLength(1));
-
-    await tester.tap(find.byTooltip('Delete'));
-    await settle(tester);
-    await tester.tap(find.text('Delete'));
-    await settle(tester);
+    expect(find.text('Delete transaction?'), findsNothing);
     expect(await savedTransactions(tester, env), isEmpty);
     expect(find.text('Edit transaction'), findsNothing, reason: 'form closed');
+    expect(find.text('Transaction deleted'), findsOneWidget);
+
+    await tester.tap(find.text('Undo'));
+    await settle(tester);
+    expect(await savedTransactions(tester, env), hasLength(1));
     await disposeEnv(tester, env);
   });
 

@@ -23,6 +23,7 @@ import '../../providers/settings_providers.dart';
 import '../../providers/transaction_providers.dart';
 import '../../data/repositories/recurring_repository.dart';
 import '../settings/recurring_editor_screen.dart';
+import '../shared/transaction_menu.dart' show deleteTransactionWithUndo;
 import '../shared/recurring_catch_up.dart';
 import '../../providers/favorite_providers.dart';
 import '../budgets/budget_nudge.dart';
@@ -540,28 +541,10 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
     }
   }
 
-  Future<void> _confirmDelete() async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Delete transaction?'),
-        content: const Text('This cannot be undone.'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Delete'),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true || !mounted) return;
-    await ref
-        .read(transactionRepositoryProvider)
-        .delete(widget.existing!.transaction.id);
+  /// The same delete as the row menu: it goes at once, with Undo.
+  Future<void> _delete() async {
+    final item = widget.existing!;
+    await deleteTransactionWithUndo(ref, item);
     if (mounted) Navigator.of(context).pop();
   }
 
@@ -703,7 +686,7 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
                         IconButton(
                           tooltip: 'Delete',
                           icon: const Icon(Icons.delete_outline),
-                          onPressed: _confirmDelete,
+                          onPressed: _delete,
                         ),
                       IconButton(
                         tooltip: 'Close',

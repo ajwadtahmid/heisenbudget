@@ -39,8 +39,9 @@ class AboutScreen extends StatelessWidget {
       ),
       (
         'Files leave only when you send them.',
-        'Back up and Export to CSV make a file and open your phone\'s share '
-            'sheet. Where it goes is your choice.',
+        'A backup, a CSV export and the picture of a month-end report each '
+            'open your phone\'s share sheet (a backup can also go to a folder '
+            'you pick). Where it goes is your choice.',
       ),
       (
         'Control the copies you keep.',

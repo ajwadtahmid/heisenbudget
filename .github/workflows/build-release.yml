@@ -146,9 +146,11 @@ jobs:
           path: build/app/outputs/bundle/release/heisenbudget-release-v${{ needs.extract-version.outputs.version }}.aab
 
       # Needed to read crash reports from the obfuscated build. Kept as a
-      # private workflow artifact, not attached to the public release (it maps
-      # the obfuscated names back). Artifacts expire: download this for every
-      # release you publish and keep it.
+      # workflow artifact, not attached to the release (it maps the obfuscated
+      # names back). The repository is public, so any signed-in GitHub user can
+      # download an artifact; the symbols hold code names only, no user data.
+      # Artifacts expire: download this for every release you publish and keep
+      # it.
       - name: Upload debug symbols
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
