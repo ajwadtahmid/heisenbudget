@@ -42,7 +42,7 @@ class FavoriteChip extends StatelessWidget {
       onLongPressHint: 'Fill in the form',
       child: ExcludeSemantics(
         child: Material(
-          color: c.panel,
+          color: c.band,
           shape: RoundedRectangleBorder(
             borderRadius: radius,
             side: BorderSide(color: c.hairline),

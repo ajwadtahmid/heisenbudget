@@ -326,7 +326,7 @@ ThemeData buildTheme({
       shape: rounded(Radii.input),
     ),
     popupMenuTheme: PopupMenuThemeData(
-      color: c.panelHigh,
+      color: c.panel,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       shape: rounded(Radii.input),
@@ -334,7 +334,7 @@ ThemeData buildTheme({
     ),
     dropdownMenuTheme: DropdownMenuThemeData(
       menuStyle: MenuStyle(
-        backgroundColor: WidgetStatePropertyAll(c.panelHigh),
+        backgroundColor: WidgetStatePropertyAll(c.panel),
         surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
         elevation: const WidgetStatePropertyAll(0),
         shape: WidgetStatePropertyAll(rounded(Radii.input)),

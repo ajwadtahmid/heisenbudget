@@ -67,7 +67,7 @@ class HistoryModePill extends ConsumerWidget {
           child: Container(
             padding: const EdgeInsets.all(4),
             decoration: BoxDecoration(
-              color: c.panel,
+              color: c.band,
               borderRadius: BorderRadius.circular(28),
               border: Border.all(color: c.hairline),
             ),

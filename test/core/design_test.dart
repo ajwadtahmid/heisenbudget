@@ -140,6 +140,14 @@ void main() {
   });
 
   group('theme', () {
+    test('in dark mode panels are black and the band is a neutral grey', () {
+      final dark = AppColors.dark;
+      expect(dark.panel, dark.ground);
+      // Neutral: no channel leads the others.
+      expect(dark.band.g, dark.band.r);
+      expect(dark.band.b, dark.band.r);
+    });
+
     test('the accent becomes the primary colour in both modes', () {
       for (final accent in AccentColor.values) {
         expect(darkTheme(accent: accent).colorScheme.primary, accent.dark);

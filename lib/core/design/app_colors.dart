@@ -33,6 +33,7 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.ground,
     required this.panel,
     required this.panelHigh,
+    required this.band,
     required this.hairline,
     required this.text,
     required this.dim,
@@ -48,11 +49,17 @@ class AppColors extends ThemeExtension<AppColors> {
   /// Screen background ("ink" in dark, "bench" in light).
   final Color ground;
 
-  /// Sheets, dialogs, menus: one step off the ground.
+  /// Sheets, dialogs and menus. Black in dark mode, the same as the ground,
+  /// set apart by their hairline edge.
   final Color panel;
 
-  /// Selected and raised states: two steps off the ground.
+  /// Snackbars, tooltips and other raised states: a neutral grey step.
   final Color panelHigh;
+
+  /// The secondary tone that separates things sitting on the ground: History
+  /// day headers, budget cards, Home notice cards, chips. Neutral grey, never
+  /// tinted.
+  final Color band;
 
   /// 1dp rules. The app uses these instead of shadows.
   final Color hairline;
@@ -91,8 +98,9 @@ class AppColors extends ThemeExtension<AppColors> {
     final isDark = brightness == Brightness.dark;
     return AppColors(
       ground: isDark ? _darkGround : _lightGround,
-      panel: isDark ? const Color(0xFF0D1210) : const Color(0xFFFFFFFF),
-      panelHigh: isDark ? const Color(0xFF131A17) : const Color(0xFFEBEFED),
+      panel: isDark ? _darkGround : const Color(0xFFFFFFFF),
+      panelHigh: isDark ? const Color(0xFF1C1C1C) : const Color(0xFFEBEBEB),
+      band: isDark ? const Color(0xFF131313) : const Color(0xFFEEEEEE),
       hairline: isDark ? const Color(0xFF26302B) : const Color(0xFFD5DCD8),
       text: isDark ? const Color(0xFFE6EDE9) : const Color(0xFF0C1411),
       dim: isDark ? const Color(0xFF8A9892) : const Color(0xFF55635C),
@@ -111,6 +119,7 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? ground,
     Color? panel,
     Color? panelHigh,
+    Color? band,
     Color? hairline,
     Color? text,
     Color? dim,
@@ -126,6 +135,7 @@ class AppColors extends ThemeExtension<AppColors> {
       ground: ground ?? this.ground,
       panel: panel ?? this.panel,
       panelHigh: panelHigh ?? this.panelHigh,
+      band: band ?? this.band,
       hairline: hairline ?? this.hairline,
       text: text ?? this.text,
       dim: dim ?? this.dim,
@@ -147,6 +157,7 @@ class AppColors extends ThemeExtension<AppColors> {
       ground: mix(ground, other.ground),
       panel: mix(panel, other.panel),
       panelHigh: mix(panelHigh, other.panelHigh),
+      band: mix(band, other.band),
       hairline: mix(hairline, other.hairline),
       text: mix(text, other.text),
       dim: mix(dim, other.dim),

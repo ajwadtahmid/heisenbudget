@@ -32,7 +32,7 @@ class ReportNoticeCard extends ConsumerWidget {
         margin: const EdgeInsets.only(bottom: Gap.l),
         padding: const EdgeInsets.all(Gap.l),
         decoration: BoxDecoration(
-          color: c.panel,
+          color: c.band,
           borderRadius: BorderRadius.circular(Radii.panel),
           border: Border.all(color: c.hairline),
         ),

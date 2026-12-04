@@ -164,13 +164,15 @@ class BudgetGauge extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           borderRadius: BorderRadius.circular(Radii.panel),
+          // A card in the neutral band tone, so budgets stand apart from each
+          // other. Over the limit it gets a red outline as well.
           child: Container(
             margin: const EdgeInsets.only(bottom: Gap.m),
             padding: const EdgeInsets.all(Gap.l),
             decoration: BoxDecoration(
-              color: c.panel,
+              color: c.band,
               borderRadius: BorderRadius.circular(Radii.panel),
-              border: Border.all(color: isOver ? c.error : c.hairline),
+              border: isOver ? Border.all(color: c.error) : null,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -293,7 +295,6 @@ class _Bar extends StatelessWidget {
         child: Container(
           height: 10,
           decoration: BoxDecoration(
-            color: colors.panelHigh,
             border: Border.all(color: colors.hairline),
             borderRadius: BorderRadius.circular(5),
           ),
