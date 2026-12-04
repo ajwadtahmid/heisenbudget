@@ -180,7 +180,7 @@ tools/build_play_bundle.sh
 
 Without `android/key.properties` a release build is signed with the debug key, which Play refuses. The script also fails if the merged release manifest asks for the INTERNET permission. Keep `build/symbols/<version>` for every release you publish: crash reports cannot be read without it.
 
-For Google Play the bundle is also built by GitHub Actions: push a tag that matches `pubspec.yaml` (for example `v1.0.0` for `version: 1.0.0+1`) and `.github/workflows/build-release.yml` runs the tests, builds the obfuscated bundle and drafts a release with the `.aab`. It needs four repository secrets (`KEYSTORE_BASE64`, `KEY_ALIAS`, `KEY_PASSWORD`, `STORE_PASSWORD`; the top of the workflow says how to make them) and keeps the debug symbols as a private artifact for 90 days.
+For Google Play the bundle is also built by GitHub Actions: push a tag that matches `pubspec.yaml` (for example `v1.0.0` for `version: 1.0.0+1`) and `.github/workflows/build-release.yml` runs the tests, builds the obfuscated bundle and drafts a release with the `.aab`. It needs four repository secrets (`KEYSTORE_BASE64`, `KEY_ALIAS`, `KEY_PASSWORD`, `STORE_PASSWORD`; the top of the workflow says how to make them) and keeps the debug symbols as a workflow artifact for 90 days (the repository is public, so any signed-in GitHub user can download it; it holds code names only).
 
 **iOS** (needs a Mac with Xcode)
 

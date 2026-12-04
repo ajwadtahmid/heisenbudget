@@ -33,7 +33,7 @@ Future<void> reveal(WidgetTester tester, String key) async {
 Finder figure(String text) => find.textContaining(text, findRichText: true);
 
 /// Jul, Aug and Sep 2026 of steady spending, and a little in October (today
-/// is Oct 15): the glance and the page have something to say.
+/// is Oct 15): the page has something to say.
 Future<TestEnv> withHistory(
   WidgetTester tester, {
   Map<String, Object> prefs = const {},
