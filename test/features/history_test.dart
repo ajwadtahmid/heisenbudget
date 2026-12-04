@@ -103,6 +103,19 @@ void main() {
     expect(find.text('Sun, Sep 20, 2026'), findsOneWidget);
     // Oct 2 net: +200.00 - 300.00
     expect(find.text('-\$100.00'), findsOneWidget);
+    // The total sits at the right edge of its header, not beside the date.
+    final header = tester.getRect(
+      find
+          .ancestor(
+            of: find.text('Fri, Oct 2, 2026'),
+            matching: find.byType(LayoutBuilder),
+          )
+          .first,
+    );
+    expect(
+      tester.getRect(find.text('-\$100.00')).right,
+      closeTo(header.right, 0.5),
+    );
 
     expect(
       _y(tester, 'Fri, Oct 2, 2026'),

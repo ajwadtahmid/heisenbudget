@@ -98,31 +98,40 @@ class DayHeaderDelegate extends SliverPersistentHeaderDelegate {
       alignment: Alignment.centerLeft,
       padding: const EdgeInsets.symmetric(horizontal: Gap.page),
       decoration: BoxDecoration(
-        color: colors.panel,
+        // The ground, not a panel tint: a pinned header must hide the rows
+        // scrolling under it, and a flat tinted band looks like a stray bar.
+        color: colors.ground,
         border: Border(bottom: BorderSide(color: colors.hairline)),
       ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: labelStyle,
-            ),
-          ),
-          if (net != null) ...[
-            const SizedBox(width: 12),
-            // At most half the row, so a huge total never takes the date.
-            Flexible(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerRight,
-                child: Text(net!, style: monoText(size: 14, color: colors.dim)),
+      child: LayoutBuilder(
+        builder: (context, box) => Row(
+          children: [
+            Expanded(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: labelStyle,
               ),
             ),
+            if (net != null) ...[
+              const SizedBox(width: 12),
+              // At most half the row, so a huge total never takes the date;
+              // it sits at the right edge, not beside the date.
+              ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: box.maxWidth / 2),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerRight,
+                  child: Text(
+                    net!,
+                    style: monoText(size: 14, color: colors.dim),
+                  ),
+                ),
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

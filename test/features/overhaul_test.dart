@@ -1252,7 +1252,9 @@ void main() {
       await disposeEnv(tester, env);
     });
 
-    testWidgets('day headers are a tonal band', (tester) async {
+    testWidgets('day headers sit on the ground, with a hairline under them', (
+      tester,
+    ) async {
       final env = await createEnv(tester);
       await addExpense(tester, env, 700, DateTime(2026, 10, 13));
       await tester.pumpWidget(wrap(env, const HistoryScreen()));
@@ -1263,10 +1265,9 @@ void main() {
       );
       final box = tester.widget<Container>(header.first);
       final decoration = box.decoration as BoxDecoration;
-      expect(
-        decoration.color,
-        currentTheme(tester).extension<AppColors>()!.panel,
-      );
+      final colors = currentTheme(tester).extension<AppColors>()!;
+      expect(decoration.color, colors.ground);
+      expect(decoration.border, isNotNull);
       await disposeEnv(tester, env);
     });
 

@@ -197,7 +197,7 @@ A green-cast ink ground with bone-white text, one amber, one green, and a ration
 
 ### Neutral
 - **Ink Ground** (#070A09): screen background, app bar, navigation bar.
-- **Ink Panel** (#0D1210) and **Ink Panel High** (#131A17): sheets, dialogs, pinned day headers; menus, snackbars and selected or raised states.
+- **Ink Panel** (#0D1210) and **Ink Panel High** (#131A17): sheets and dialogs; menus, snackbars and selected or raised states.
 - **Ink Hairline** (#26302B): every 1dp rule, divider and chip border. **Ink Outline** (#3A4742): input and outlined-button borders.
 - **Bone Text** (#E6EDE9), **Dim** (#8A9892) for secondary text, **Faint** (#56625C) for non-text marks only (ticks, leader dots, tile borders, empty-state icons).
 - **Error Coral** (#FF6B57 Ink, #C2321F Bench).
