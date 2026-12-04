@@ -165,7 +165,7 @@ class _FavoriteEditorState extends ConsumerState<_FavoriteEditor> {
       messenger.currentState
         ?..hideCurrentSnackBar()
         ..showSnackBar(
-          SnackBar(content: Text('Saved “${input.label}” to Quick add.')),
+          SnackBar(content: Text('Saved “${input.label}” to Favorites.')),
         );
     }
     if (mounted) Navigator.of(context).pop();
@@ -226,7 +226,7 @@ class _FavoriteEditorState extends ConsumerState<_FavoriteEditor> {
                     textCapitalization: TextCapitalization.sentences,
                     decoration: const InputDecoration(
                       labelText: 'Name',
-                      helperText: 'Shown on the Quick add button',
+                      helperText: 'Shown on the Quick add chip',
                     ),
                   ),
                   const SizedBox(height: Gap.m),

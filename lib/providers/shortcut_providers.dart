@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/shortcuts/shortcut_service.dart';
-import '../domain/quick_add.dart';
+import '../domain/shortcut_request.dart';
 
 /// The launcher shortcuts. Tests override it with a fake.
 final shortcutServiceProvider = Provider<ShortcutService>(
@@ -11,16 +11,16 @@ final shortcutServiceProvider = Provider<ShortcutService>(
 /// A shortcut that was chosen and has not been acted on yet. It waits here
 /// until the app is ready (past the welcome tour), then the shell opens the
 /// Add sheet and clears it.
-final quickAddRequestProvider =
-    NotifierProvider<QuickAddRequestNotifier, QuickAddRequest?>(
-      QuickAddRequestNotifier.new,
+final shortcutRequestProvider =
+    NotifierProvider<ShortcutRequestNotifier, ShortcutRequest?>(
+      ShortcutRequestNotifier.new,
     );
 
-class QuickAddRequestNotifier extends Notifier<QuickAddRequest?> {
+class ShortcutRequestNotifier extends Notifier<ShortcutRequest?> {
   @override
-  QuickAddRequest? build() => null;
+  ShortcutRequest? build() => null;
 
-  void request(QuickAddRequest request) => state = request;
+  void request(ShortcutRequest request) => state = request;
 
   void clear() => state = null;
 }

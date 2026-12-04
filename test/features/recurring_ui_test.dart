@@ -188,7 +188,7 @@ void main() {
           '2026-10-08',
           '2026-10-15',
         ]);
-        expect(find.text('Added 2 recurring transactions.'), findsOneWidget);
+        expect(find.text('Added 2 repeating transactions.'), findsOneWidget);
         await disposeEnv(tester, env);
       },
     );
@@ -446,7 +446,7 @@ void main() {
         '2026-09-01',
         '2026-10-01',
       ]);
-      expect(find.text('Added 2 recurring transactions.'), findsOneWidget);
+      expect(find.text('Added 2 repeating transactions.'), findsOneWidget);
 
       await tester.tap(find.text('Undo'));
       await settle(tester);
@@ -890,7 +890,7 @@ void main() {
       await setTrigger(tester, env, false);
       await tapKey(tester, 'recurring-retry');
       expect(find.byKey(const ValueKey('recurring-notice')), findsNothing);
-      expect(find.text('Added 1 recurring transaction.'), findsOneWidget);
+      expect(find.text('Added 1 repeating transaction.'), findsOneWidget);
       expect(await allTx(tester, env), hasLength(2));
       await disposeEnv(tester, env);
     });

@@ -12,7 +12,7 @@ import '../favorites/favorite_editor.dart';
 import '../shared/category_tile.dart';
 import '../shared/empty_state.dart';
 
-/// The Quick add list: reorder with the handles, edit or delete each one.
+/// The favorites list: reorder with the handles, edit or delete each one.
 /// New favorites are made from a transaction ("Save as favorite").
 class FavoritesScreen extends ConsumerWidget {
   const FavoritesScreen({super.key});
@@ -34,7 +34,7 @@ class FavoritesScreen extends ConsumerWidget {
         builder: (dialogContext) => AlertDialog(
           title: Text('Delete “${favorite.label}”?'),
           content: const Text(
-            'It leaves the Quick add strip. Transactions you logged with it '
+            'It leaves the Quick add row. Transactions you logged with it '
             'stay in History.',
           ),
           actions: [
@@ -56,7 +56,7 @@ class FavoritesScreen extends ConsumerWidget {
     }
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Quick add')),
+      appBar: AppBar(title: const Text('Favorites')),
       body: favoritesAsync.value == null
           ? (favoritesAsync.hasError
                 ? EmptyState(

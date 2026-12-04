@@ -6,11 +6,11 @@ import 'package:heisenbudget/data/repositories/budget_repository.dart';
 import 'package:heisenbudget/domain/budget.dart';
 import 'package:heisenbudget/providers/backup_providers.dart';
 import 'package:heisenbudget/domain/transaction_type.dart';
-import 'package:heisenbudget/features/trends/lab_report_screen.dart';
+import 'package:heisenbudget/features/trends/month_report_screen.dart';
 import 'package:heisenbudget/features/trends/insights_screen.dart';
 import 'package:heisenbudget/features/trends/reports_screen.dart';
 import 'package:heisenbudget/features/transaction_form/transaction_form_screen.dart';
-import 'package:heisenbudget/providers/lab_report_providers.dart';
+import 'package:heisenbudget/providers/month_report_providers.dart';
 
 import 'backup_ui_test.dart' show FakeFileExchange;
 import 'test_helpers.dart';
@@ -65,7 +65,7 @@ Future<void> openHome(WidgetTester tester, TestEnv env) async {
 }
 
 Future<void> openReport(WidgetTester tester, TestEnv env) async {
-  await tester.pumpWidget(wrap(env, const LabReportScreen(month: september)));
+  await tester.pumpWidget(wrap(env, const MonthReportScreen(month: september)));
   await settle(tester);
 }
 
@@ -135,7 +135,7 @@ void main() {
 
       await tester.tap(find.byKey(const ValueKey('report-open')));
       await settle(tester);
-      expect(find.byType(LabReportScreen), findsOneWidget);
+      expect(find.byType(MonthReportScreen), findsOneWidget);
       expect(env.prefs.getString('report_seen_month'), '2026-09');
 
       await tester.pageBack();
@@ -209,7 +209,7 @@ void main() {
         prefs: {'report_seen_month': '2026-09'},
       );
       await tester.pumpWidget(
-        wrap(env, const LabReportScreen(month: BudgetMonth(2026, 8))),
+        wrap(env, const MonthReportScreen(month: BudgetMonth(2026, 8))),
       );
       await settle(tester);
       expect(env.prefs.getString('report_seen_month'), '2026-09');
@@ -371,13 +371,13 @@ void main() {
         ProviderScope(
           overrides: [
             ...env.overrides,
-            labReportProvider.overrideWith(
+            monthReportProvider.overrideWith(
               (ref, month) => throw StateError('no'),
             ),
           ],
           child: MaterialApp(
             theme: lightTheme(),
-            home: const LabReportScreen(month: september),
+            home: const MonthReportScreen(month: september),
           ),
         ),
       );
@@ -426,7 +426,7 @@ void main() {
 
       await tester.tap(sep);
       await settle(tester);
-      expect(find.byType(LabReportScreen), findsOneWidget);
+      expect(find.byType(MonthReportScreen), findsOneWidget);
       expect(find.text('September 2026'), findsOneWidget);
       await disposeEnv(tester, env);
     });
@@ -502,7 +502,7 @@ void main() {
           ],
           child: MaterialApp(
             theme: lightTheme(),
-            home: const LabReportScreen(month: september),
+            home: const MonthReportScreen(month: september),
           ),
         ),
       );
@@ -537,7 +537,7 @@ void main() {
           ],
           child: MaterialApp(
             theme: lightTheme(),
-            home: const LabReportScreen(month: september),
+            home: const MonthReportScreen(month: september),
           ),
         ),
       );

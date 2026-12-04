@@ -49,8 +49,8 @@ Future<void> runRecurringCatchUp(WidgetRef ref) async {
       SnackBar(
         content: Text(
           n == 1
-              ? 'Added 1 recurring transaction.'
-              : 'Added $n recurring transactions.',
+              ? 'Added 1 repeating transaction.'
+              : 'Added $n repeating transactions.',
         ),
         action: SnackBarAction(
           label: 'Undo',

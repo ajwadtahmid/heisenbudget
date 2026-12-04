@@ -12,12 +12,12 @@ import '../../core/theme.dart';
 import '../../domain/budget.dart';
 import '../../domain/category_spend.dart' show purityText;
 import '../../domain/iso_date.dart';
-import '../../domain/lab_report.dart';
+import '../../domain/month_report.dart';
 import '../../domain/trends.dart';
 import '../../providers/backup_providers.dart';
 import '../../providers/budget_providers.dart';
 import '../../providers/goal_providers.dart';
-import '../../providers/lab_report_providers.dart';
+import '../../providers/month_report_providers.dart';
 import '../../providers/settings_providers.dart';
 import '../budgets/budget_editor.dart';
 import '../goals/goal_detail_screen.dart';
@@ -29,9 +29,9 @@ import '../transaction_form/transaction_form_screen.dart';
 import 'mover_row.dart';
 
 /// Opens the report for the budget month [month] over the app.
-Future<void> openLabReport(BuildContext context, BudgetMonth month) {
+Future<void> openMonthReport(BuildContext context, BudgetMonth month) {
   return Navigator.of(context).push(
-    MaterialPageRoute<void>(builder: (_) => LabReportScreen(month: month)),
+    MaterialPageRoute<void>(builder: (_) => MonthReportScreen(month: month)),
   );
 }
 
@@ -40,16 +40,16 @@ Future<void> openLabReport(BuildContext context, BudgetMonth month) {
 /// spending ran through the days, and what to do next. A section with nothing
 /// to say is left out. Opening it counts as having read it, so Home stops
 /// announcing it.
-class LabReportScreen extends ConsumerStatefulWidget {
-  const LabReportScreen({super.key, required this.month});
+class MonthReportScreen extends ConsumerStatefulWidget {
+  const MonthReportScreen({super.key, required this.month});
 
   final BudgetMonth month;
 
   @override
-  ConsumerState<LabReportScreen> createState() => _LabReportScreenState();
+  ConsumerState<MonthReportScreen> createState() => _MonthReportScreenState();
 }
 
-class _LabReportScreenState extends ConsumerState<LabReportScreen> {
+class _MonthReportScreenState extends ConsumerState<MonthReportScreen> {
   final _cardKey = GlobalKey();
   final _scroll = ScrollController();
   bool _sharing = false;
@@ -118,7 +118,7 @@ class _LabReportScreenState extends ConsumerState<LabReportScreen> {
   @override
   Widget build(BuildContext context) {
     final copy = ref.watch(copyProvider);
-    final report = ref.watch(labReportProvider(widget.month));
+    final report = ref.watch(monthReportProvider(widget.month));
 
     final Widget body;
     if (report.hasError && !report.isLoading) {
@@ -163,7 +163,7 @@ class _ReportBody extends ConsumerWidget {
     required this.controller,
   });
 
-  final LabReport report;
+  final MonthReport report;
 
   /// Marks the top of the report, the part that is shared as a picture.
   final GlobalKey cardKey;

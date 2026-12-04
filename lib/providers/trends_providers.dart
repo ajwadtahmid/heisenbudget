@@ -8,7 +8,7 @@ import 'category_providers.dart';
 import 'database_providers.dart';
 import 'period_providers.dart';
 
-/// How many months the Trends page shows (3, 6 or 12; 6 to start).
+/// How many months the Money and Trends pages show (3, 6 or 12; 6 to start).
 final trendWindowProvider = NotifierProvider<TrendWindow, int>(TrendWindow.new);
 
 class TrendWindow extends Notifier<int> {
@@ -27,7 +27,7 @@ final transactionChangesProvider = StreamProvider<int>(
   (ref) => ref.watch(transactionRepositoryProvider).watchChangeCount(),
 );
 
-/// The category the Insights tab shows month by month (null: none picked). Set
+/// The category the Trends page shows month by month (null: none picked). Set
 /// by its chips and by the spending chart's "See trend".
 final trendCategoryProvider = NotifierProvider<TrendCategory, int?>(
   TrendCategory.new,

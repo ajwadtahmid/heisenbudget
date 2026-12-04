@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:heisenbudget/data/repositories/favorite_repository.dart';
 import 'package:heisenbudget/domain/transaction_type.dart';
-import 'package:heisenbudget/providers/quick_add_providers.dart';
+import 'package:heisenbudget/providers/shortcut_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:heisenbudget/features/shell/app_shell.dart';
 
@@ -386,7 +386,7 @@ void main() {
       await disposeEnv(tester, env);
     });
 
-    testWidgets('the Quick add page has the switch, on by default', (
+    testWidgets('the Favorites page has the switch, on by default', (
       tester,
     ) async {
       final env = await createEnv(tester);

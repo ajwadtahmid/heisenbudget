@@ -3,9 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../core/theme.dart';
-import '../../providers/lab_report_providers.dart';
+import '../../providers/month_report_providers.dart';
 import '../../providers/settings_providers.dart';
-import '../trends/lab_report_screen.dart';
+import '../trends/month_report_screen.dart';
 
 /// A quiet row on Home for the rest of the month once last month's report card
 /// is gone: it still opens that report. Nothing when there is none.
@@ -28,7 +28,7 @@ class LastReportLine extends ConsumerWidget {
       child: ExcludeSemantics(
         child: InkWell(
           key: const ValueKey('home-last-report'),
-          onTap: () => openLabReport(context, month),
+          onTap: () => openMonthReport(context, month),
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 48),
             child: Row(

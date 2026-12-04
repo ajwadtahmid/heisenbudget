@@ -6,12 +6,12 @@ import 'package:heisenbudget/data/repositories/category_repository.dart';
 import 'package:heisenbudget/data/repositories/transaction_repository.dart';
 import 'package:heisenbudget/domain/budget.dart';
 import 'package:heisenbudget/domain/date_range.dart';
-import 'package:heisenbudget/domain/lab_report.dart';
+import 'package:heisenbudget/domain/month_report.dart';
 import 'package:heisenbudget/domain/transaction_type.dart';
 import 'package:heisenbudget/providers/budget_providers.dart';
 import 'package:heisenbudget/providers/category_providers.dart';
 import 'package:heisenbudget/providers/database_providers.dart';
-import 'package:heisenbudget/providers/lab_report_providers.dart';
+import 'package:heisenbudget/providers/month_report_providers.dart';
 import 'package:heisenbudget/providers/period_providers.dart';
 import 'package:heisenbudget/providers/settings_providers.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -149,7 +149,7 @@ void main() {
     await spend('Food', 10000, d(2026, 10, 4));
     final travel = await category('Travel');
     await CategoryRepository(db).archive(travel.id);
-    final provider = labReportProvider(const BudgetMonth(2026, 10));
+    final provider = monthReportProvider(const BudgetMonth(2026, 10));
     container.listen(provider, (_, _) {});
     final report = await container.read(provider.future);
     final named = [

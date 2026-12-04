@@ -7,7 +7,7 @@ import '../domain/backup_status.dart';
 import '../domain/budget.dart';
 import '../domain/goals.dart';
 import '../domain/iso_date.dart';
-import '../domain/lab_report.dart';
+import '../domain/month_report.dart';
 import '../domain/trends.dart';
 import 'budget_providers.dart';
 import 'category_providers.dart';
@@ -18,8 +18,8 @@ import 'settings_providers.dart';
 import 'trends_providers.dart';
 
 /// Everything the report page says about one finished budget month.
-class LabReport {
-  const LabReport({
+class MonthReport {
+  const MonthReport({
     required this.month,
     required this.totals,
     required this.previous,
@@ -66,7 +66,7 @@ class LabReport {
 
 /// The report for [month], worked out again when a transaction, a budget or
 /// the backup date changes.
-final labReportProvider = FutureProvider.family<LabReport, BudgetMonth>((
+final monthReportProvider = FutureProvider.family<MonthReport, BudgetMonth>((
   ref,
   month,
 ) async {
@@ -200,7 +200,7 @@ final labReportProvider = FutureProvider.family<LabReport, BudgetMonth>((
         (id: g.id, name: g.name),
   ];
 
-  return LabReport(
+  return MonthReport(
     month: month,
     totals: current,
     previous: before.isEmpty ? null : before,
@@ -230,7 +230,7 @@ final labReportProvider = FutureProvider.family<LabReport, BudgetMonth>((
 });
 
 /// The finished months with something logged in them, newest first, at most
-/// [reportMonthsListed]: the Reports list under Trends.
+/// [reportMonthsListed]: the list on the Reports page.
 final reportMonthsProvider = FutureProvider<List<MonthTotals>>((ref) async {
   final totals = await ref.watch(
     trendTotalsProvider(reportMonthsListed + 1).future,
@@ -283,6 +283,6 @@ Future<void> markReportSeen(WidgetRef ref, BudgetMonth month) async {
 
 /// Reads every report figure again (the page's "Try again").
 void reloadReports(WidgetRef ref) {
-  ref.invalidate(labReportProvider);
+  ref.invalidate(monthReportProvider);
   ref.invalidate(reportMonthsProvider);
 }

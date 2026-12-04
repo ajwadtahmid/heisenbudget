@@ -31,7 +31,7 @@ class Copy {
       ? 'Flat line. Log a few transactions to see a trace.'
       : 'Nothing logged in these months yet.';
 
-  /// The month-end page, and the list of earlier ones under Trends.
+  /// The month-end page, and the Reports page that lists the earlier ones.
   String get reportTitle => lab ? 'Lab report' : 'Month in review';
   String get reportsLabel => lab ? 'Lab reports' : 'Monthly reviews';
 
@@ -39,10 +39,11 @@ class Copy {
   String reportReady(String month) =>
       lab ? 'Your $month lab report is ready' : 'Your $month review is ready';
 
-  /// The name of a goal's progress readout (saved over target).
-  String get goalYield => lab ? 'YIELD' : 'SAVED';
+  /// The name of a goal's progress readout (saved over target). Not SAVED: that
+  /// word names the share of income kept.
+  String get goalYield => lab ? 'YIELD' : 'FUNDED';
 
-  /// Insights: nothing to save towards yet.
+  /// The Goals page: nothing to save towards yet.
   String get emptyGoals => lab
       ? 'Nothing in the flask yet. Set a goal to start filling it.'
       : 'No goals yet. Set one to start saving towards it.';

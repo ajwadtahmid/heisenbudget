@@ -8,16 +8,16 @@ const shortcutAddIncome = 'add_income';
 const shortcutFavoritePrefix = 'favorite:';
 
 /// "Open the Add sheet": for a type, or for one favorite.
-class QuickAddRequest {
-  const QuickAddRequest.type(TransactionType this.type) : favoriteId = null;
-  const QuickAddRequest.favorite(int this.favoriteId) : type = null;
+class ShortcutRequest {
+  const ShortcutRequest.type(TransactionType this.type) : favoriteId = null;
+  const ShortcutRequest.favorite(int this.favoriteId) : type = null;
 
   final TransactionType? type;
   final int? favoriteId;
 
   @override
   bool operator ==(Object other) =>
-      other is QuickAddRequest &&
+      other is ShortcutRequest &&
       other.type == type &&
       other.favoriteId == favoriteId;
 
@@ -27,16 +27,16 @@ class QuickAddRequest {
 
 /// The request a shortcut [type] stands for, or null for one this version
 /// does not know (an older or newer shortcut left on the launcher).
-QuickAddRequest? requestFromShortcut(String type) {
+ShortcutRequest? requestFromShortcut(String type) {
   if (type == shortcutAddExpense) {
-    return const QuickAddRequest.type(TransactionType.expense);
+    return const ShortcutRequest.type(TransactionType.expense);
   }
   if (type == shortcutAddIncome) {
-    return const QuickAddRequest.type(TransactionType.income);
+    return const ShortcutRequest.type(TransactionType.income);
   }
   if (type.startsWith(shortcutFavoritePrefix)) {
     final id = int.tryParse(type.substring(shortcutFavoritePrefix.length));
-    if (id != null && id > 0) return QuickAddRequest.favorite(id);
+    if (id != null && id > 0) return ShortcutRequest.favorite(id);
   }
   return null;
 }

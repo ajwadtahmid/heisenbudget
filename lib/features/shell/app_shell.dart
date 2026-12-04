@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../providers/favorite_providers.dart';
 import '../../providers/navigation_providers.dart';
-import '../../providers/quick_add_providers.dart';
+import '../../providers/shortcut_providers.dart';
 import '../favorites/quick_log.dart';
 import '../budgets/budgets_screen.dart';
 import '../history/history_screen.dart';
@@ -47,9 +47,9 @@ class _AppShellState extends ConsumerState<AppShell> {
   /// Opens the Add sheet for a pending shortcut, once.
   Future<void> _openRequested() async {
     if (!mounted) return;
-    final request = ref.read(quickAddRequestProvider);
+    final request = ref.read(shortcutRequestProvider);
     if (request == null) return;
-    ref.read(quickAddRequestProvider.notifier).clear();
+    ref.read(shortcutRequestProvider.notifier).clear();
     // Someone is already typing in an Add sheet: leave it alone.
     if (ref.read(addSheetCountProvider) > 0) return;
 
@@ -75,7 +75,7 @@ class _AppShellState extends ConsumerState<AppShell> {
 
   @override
   Widget build(BuildContext context) {
-    ref.listen(quickAddRequestProvider, (_, request) {
+    ref.listen(shortcutRequestProvider, (_, request) {
       if (request != null) _openRequested();
     });
     final index = ref.watch(shellTabProvider);

@@ -3,11 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/formatters.dart';
 import '../../domain/category_spend.dart' show purityText;
-import '../../providers/lab_report_providers.dart';
+import '../../providers/month_report_providers.dart';
 import '../../providers/settings_providers.dart';
 import '../shared/empty_state.dart';
 import '../shared/fact_row.dart';
-import 'lab_report_screen.dart';
+import 'month_report_screen.dart';
 
 /// Opens the list of month-end reports over the app.
 Future<void> openReports(BuildContext context) {
@@ -54,7 +54,7 @@ class ReportsScreen extends ConsumerWidget {
                   ? 'Nothing received'
                   : copy.purity(purityText(m.purity!)),
               value: formatMoney(m.netCents, symbol, showPlus: true),
-              onTap: () => openLabReport(context, m.month),
+              onTap: () => openMonthReport(context, m.month),
             ),
         ],
       );

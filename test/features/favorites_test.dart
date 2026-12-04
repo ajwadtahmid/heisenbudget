@@ -362,7 +362,7 @@ void main() {
         final favs = await allFavorites(tester, env);
         expect(favs, hasLength(1));
         expect((favs.single.label, favs.single.amountCents), ('Coffee', 400));
-        expect(find.text('Saved “Coffee” to Quick add.'), findsOneWidget);
+        expect(find.text('Saved “Coffee” to Favorites.'), findsOneWidget);
         await disposeEnv(tester, env);
       },
     );
@@ -786,7 +786,7 @@ void main() {
     });
   });
 
-  group('Settings > Quick add', () {
+  group('Settings > Favorites', () {
     Future<void> openManager(WidgetTester tester) async {
       await goToTab(tester, 'Settings');
       await tester.scrollUntilVisible(

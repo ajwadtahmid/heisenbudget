@@ -203,7 +203,7 @@ lib/
   app_bootstrap.dart   opens the data before the app starts (or shows recovery)
   core/        constants, theme, design widgets, money parser, formatters
   data/        drift database (schema, start-up check, safety copy), repositories
-               (transactions, categories, settings, repeating rules, favorites,
+               (transactions, categories, settings, repeating transactions, favorites,
                budgets, savings goals), the recurring catch-up service, backup (file
                format, restore, CSV, share sheet and file picker)
   domain/      pure Dart: DateRange and Period math, budget periods, repeat
@@ -233,7 +233,7 @@ Only `drift` generates code (`build_runner`); Riverpod is written by hand.
 
 - **No login, no account.** Nothing to sign up for and nothing to sign in to.
 - **No network.** The app does not ask for the internet permission, and has no analytics SDK, no advertising ID and no crash-reporting service. Heisenbudget never sends anything anywhere: no server, no third-party service.
-- **Stored on your device.** Your transactions, categories, budgets, goals, favorites, repeating rules and settings live in a local database and preferences, and the app never uploads them.
+- **Stored on your device.** Your transactions, categories, budgets, goals, favorites, repeating transactions and settings live in a local database and preferences, and the app never uploads them.
 - **They leave the phone in two ways.** When you export a backup, a CSV or the picture of a month-end report (you choose where it goes), and through your phone's own backup, which the app does not control:
   - **Android:** if Google's automatic backup is on, the app's database and preferences can be copied to your Google account and restored on a new phone.
   - **iPhone:** if iCloud Backup (or a computer backup) is on, the app's data is included and restored onto a new device.

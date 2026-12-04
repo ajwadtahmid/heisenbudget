@@ -3,9 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../core/theme.dart';
-import '../../providers/lab_report_providers.dart';
+import '../../providers/month_report_providers.dart';
 import '../../providers/settings_providers.dart';
-import '../trends/lab_report_screen.dart';
+import '../trends/month_report_screen.dart';
 
 /// A quiet card on Home in the first days of a new budget month: last month's
 /// report is ready. It goes once the report is opened or dismissed. Nothing at
@@ -59,7 +59,7 @@ class ReportNoticeCard extends ConsumerWidget {
               children: [
                 FilledButton.tonal(
                   key: const ValueKey('report-open'),
-                  onPressed: () => openLabReport(context, month),
+                  onPressed: () => openMonthReport(context, month),
                   child: const Text('Open report'),
                 ),
                 TextButton(

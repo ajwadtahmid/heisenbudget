@@ -8,7 +8,7 @@ import 'core/theme.dart';
 import 'features/shared/recurring_catch_up.dart';
 import 'features/shell/app_shell.dart';
 import 'features/welcome/welcome_flow.dart';
-import 'domain/quick_add.dart';
+import 'domain/shortcut_request.dart';
 import 'data/shortcuts/shortcut_service.dart';
 import 'providers/backup_providers.dart';
 import 'providers/budget_providers.dart';
@@ -17,10 +17,10 @@ import 'providers/favorite_providers.dart';
 import 'providers/goal_providers.dart';
 import 'providers/history_providers.dart';
 import 'providers/home_notice_providers.dart';
-import 'providers/lab_report_providers.dart';
+import 'providers/month_report_providers.dart';
 import 'providers/tips_providers.dart';
 import 'providers/period_providers.dart';
-import 'providers/quick_add_providers.dart';
+import 'providers/shortcut_providers.dart';
 import 'providers/recurring_providers.dart';
 import 'providers/settings_providers.dart';
 import 'providers/trends_providers.dart';
@@ -85,7 +85,7 @@ class _HeisenbudgetAppState extends ConsumerState<HeisenbudgetApp>
     await service.start((type) {
       final request = requestFromShortcut(type);
       if (mounted && request != null) {
-        ref.read(quickAddRequestProvider.notifier).request(request);
+        ref.read(shortcutRequestProvider.notifier).request(request);
       }
     });
     if (mounted) _syncShortcuts();

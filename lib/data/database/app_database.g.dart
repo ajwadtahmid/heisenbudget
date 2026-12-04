@@ -3526,7 +3526,7 @@ class FavoriteRow extends DataClass implements Insertable<FavoriteRow> {
   final String? note;
   final String? title;
 
-  /// Position in the Quick add strip, lowest first.
+  /// Position in the Quick add row, lowest first.
   final int sortOrder;
   final DateTime createdAt;
   const FavoriteRow({

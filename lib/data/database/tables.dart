@@ -115,7 +115,7 @@ class Favorites extends Table {
   TextColumn get note => text().nullable()();
   TextColumn get title => text().nullable()();
 
-  /// Position in the Quick add strip, lowest first.
+  /// Position in the Quick add row, lowest first.
   IntColumn get sortOrder => integer().withDefault(const Constant(0))();
   DateTimeColumn get createdAt => dateTime()();
 }

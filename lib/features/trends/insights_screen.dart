@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../providers/lab_report_providers.dart';
+import '../../providers/month_report_providers.dart';
 import '../../providers/settings_providers.dart';
 import '../goals/goals_row.dart';
 import '../goals/goals_screen.dart';

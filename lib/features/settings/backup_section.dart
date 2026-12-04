@@ -364,10 +364,10 @@ class _ConfirmRestoreDialog extends StatelessWidget {
         '$n transaction${n == 1 ? '' : 's'}$span and '
         '$k categor${k == 1 ? 'y' : 'ies'}.\n\n'
         '$here'
-        'It replaces this app’s transactions, categories, repeating rules, '
+        'It replaces this app’s transactions, categories, repeating transactions, '
         'favorites, budget limits, savings goals and goal entries, then applies '
         'the backup’s portable settings. This cannot be undone.\n\n'
-        'Repeating rules: ${data.recurringRules.length} · Favorites: ${data.favorites.length} · '
+        'Repeating transactions: ${data.recurringRules.length} · Favorites: ${data.favorites.length} · '
         'Budget limits: ${data.budgetLimits.length} · Goals: ${data.savingsGoals.length} · '
         'Goal entries: ${data.goalEntries.length}.',
       ),

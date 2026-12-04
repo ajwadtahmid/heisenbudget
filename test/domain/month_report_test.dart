@@ -3,7 +3,7 @@ import 'package:heisenbudget/domain/backup_status.dart';
 import 'package:heisenbudget/domain/budget.dart';
 import 'package:heisenbudget/domain/date_range.dart';
 import 'package:heisenbudget/domain/goals.dart';
-import 'package:heisenbudget/domain/lab_report.dart';
+import 'package:heisenbudget/domain/month_report.dart';
 import 'package:heisenbudget/domain/summary.dart';
 import 'package:heisenbudget/domain/trends.dart';
 

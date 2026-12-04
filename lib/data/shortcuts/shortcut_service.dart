@@ -1,6 +1,6 @@
 import 'package:quick_actions/quick_actions.dart';
 
-import '../../domain/quick_add.dart';
+import '../../domain/shortcut_request.dart';
 
 /// One entry in the launcher's long-press menu.
 class AppShortcut {

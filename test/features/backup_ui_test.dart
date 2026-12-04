@@ -392,7 +392,7 @@ void main() {
     expect(find.text('Restore this backup?'), findsOneWidget);
     expect(
       find.textContaining(
-        'Repeating rules: 0 · Favorites: 0 · Budget limits: 0 · Goals: 0 · Goal entries: 0',
+        'Repeating transactions: 0 · Favorites: 0 · Budget limits: 0 · Goals: 0 · Goal entries: 0',
       ),
       findsOneWidget,
     );

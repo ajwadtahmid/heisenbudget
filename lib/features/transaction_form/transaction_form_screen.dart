@@ -17,7 +17,7 @@ import '../../domain/transaction_type.dart';
 import '../../providers/category_providers.dart';
 import '../../providers/database_providers.dart';
 import '../../providers/period_providers.dart';
-import '../../providers/quick_add_providers.dart';
+import '../../providers/shortcut_providers.dart';
 import '../../providers/recurring_providers.dart';
 import '../../providers/settings_providers.dart';
 import '../../providers/transaction_providers.dart';

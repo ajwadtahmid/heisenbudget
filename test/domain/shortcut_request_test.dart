@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:heisenbudget/data/shortcuts/shortcut_service.dart';
-import 'package:heisenbudget/domain/quick_add.dart';
+import 'package:heisenbudget/domain/shortcut_request.dart';
 import 'package:heisenbudget/domain/transaction_type.dart';
 
 void main() {
@@ -8,18 +8,18 @@ void main() {
     test('the two type shortcuts', () {
       expect(
         requestFromShortcut('add_expense'),
-        const QuickAddRequest.type(TransactionType.expense),
+        const ShortcutRequest.type(TransactionType.expense),
       );
       expect(
         requestFromShortcut('add_income'),
-        const QuickAddRequest.type(TransactionType.income),
+        const ShortcutRequest.type(TransactionType.income),
       );
     });
 
     test('a favorite shortcut carries its id', () {
       expect(
         requestFromShortcut('favorite:12'),
-        const QuickAddRequest.favorite(12),
+        const ShortcutRequest.favorite(12),
       );
     });
 
@@ -63,7 +63,7 @@ void main() {
       expect(items.last.title, 'Add Coffee');
       expect(
         requestFromShortcut(items.last.type),
-        const QuickAddRequest.favorite(7),
+        const ShortcutRequest.favorite(7),
       );
     });
 

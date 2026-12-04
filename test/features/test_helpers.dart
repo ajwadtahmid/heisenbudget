@@ -14,7 +14,7 @@ import 'package:heisenbudget/features/shell/app_shell.dart';
 import 'package:heisenbudget/features/transaction_form/transaction_form_screen.dart';
 import 'package:heisenbudget/providers/database_providers.dart';
 import 'package:heisenbudget/providers/period_providers.dart';
-import 'package:heisenbudget/providers/quick_add_providers.dart';
+import 'package:heisenbudget/providers/shortcut_providers.dart';
 import 'package:heisenbudget/providers/settings_providers.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

@@ -7,7 +7,7 @@ import 'package:heisenbudget/data/repositories/goal_repository.dart';
 import 'package:heisenbudget/domain/budget.dart';
 import 'package:heisenbudget/features/goals/goal_detail_screen.dart';
 import 'package:heisenbudget/features/goals/goals_screen.dart';
-import 'package:heisenbudget/features/trends/lab_report_screen.dart';
+import 'package:heisenbudget/features/trends/month_report_screen.dart';
 import 'package:heisenbudget/providers/goal_providers.dart';
 
 import 'test_helpers.dart';
@@ -347,11 +347,11 @@ void main() {
       await disposeEnv(tester, env);
     });
 
-    testWidgets('with Lab flavor off it says SAVED', (tester) async {
+    testWidgets('with Lab flavor off it says FUNDED', (tester) async {
       final env = await createEnv(tester, prefs: {'lab_flavor': false});
       final id = await addGoal(tester, env);
       await openDetail(tester, env, id);
-      expect(find.text('SAVED'), findsOneWidget);
+      expect(find.text('FUNDED'), findsOneWidget);
       expect(find.text('YIELD'), findsNothing);
       await disposeEnv(tester, env);
     });
@@ -712,7 +712,7 @@ void main() {
     ) async {
       final env = await withGoals(tester);
       await tester.pumpWidget(
-        wrap(env, const LabReportScreen(month: september)),
+        wrap(env, const MonthReportScreen(month: september)),
       );
       await settle(tester);
       await tester.scrollUntilVisible(
@@ -738,7 +738,7 @@ void main() {
         created: d(2026, 9, 1),
       );
       await tester.pumpWidget(
-        wrap(env, const LabReportScreen(month: september)),
+        wrap(env, const MonthReportScreen(month: september)),
       );
       await settle(tester);
       await tester.scrollUntilVisible(
@@ -764,7 +764,7 @@ void main() {
         created: d(2026, 10, 2),
       );
       await tester.pumpWidget(
-        wrap(env, const LabReportScreen(month: september)),
+        wrap(env, const MonthReportScreen(month: september)),
       );
       await settle(tester);
       expect(find.byKey(ValueKey('report-add-goal-$later')), findsNothing);
@@ -775,7 +775,7 @@ void main() {
       final env = await createEnv(tester, now: d(2026, 10, 3));
       await addExpense(tester, env, 20000, d(2026, 9, 9));
       await tester.pumpWidget(
-        wrap(env, const LabReportScreen(month: september)),
+        wrap(env, const MonthReportScreen(month: september)),
       );
       await settle(tester);
       expect(find.text('GOALS'), findsNothing);
