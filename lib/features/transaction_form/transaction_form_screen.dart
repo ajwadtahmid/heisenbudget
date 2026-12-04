@@ -301,7 +301,21 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
     setState(
       () => _categoryError = categoryId == null ? 'Pick a category' : null,
     );
-    if (!_formKey.currentState!.validate() || categoryId == null) return;
+    final valid = _formKey.currentState!.validate();
+    if (!valid || categoryId == null) {
+      // On a small phone at large text the amount's message can be a screen
+      // above the Save button: scroll up to it.
+      final amount = _amountFocus.context;
+      if (amount != null && parseMoney(_amount.text).error != null) {
+        Scrollable.ensureVisible(
+          amount,
+          duration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : const Duration(milliseconds: 200),
+        );
+      }
+      return;
+    }
     if (_canSetRepeat && _repeatError(_repeat) != null) {
       setState(() {});
       return;

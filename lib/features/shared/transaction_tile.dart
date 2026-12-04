@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/design/text_scale.dart';
 import '../../core/formatters.dart';
 import '../../core/theme.dart';
 import '../../data/repositories/transaction_repository.dart';
@@ -67,6 +68,36 @@ class TransactionTile extends StatelessWidget {
       if (tx.note != null) tx.note!,
     ];
 
+    final amountText = Text(
+      amount,
+      style: monoText(size: 16, color: isIncome ? c.received : c.spent),
+    );
+    // At large text the amount beside the title leaves it a few letters, so
+    // the amount goes under the title and the title gets the whole row.
+    final stacked = isLargeText(context);
+    final details = subtitleParts.isEmpty && !repeats
+        ? null
+        : Row(
+            children: [
+              if (repeats) ...[
+                Icon(
+                  Icons.repeat,
+                  size: 14,
+                  color: c.dim,
+                  semanticLabel: 'Repeating',
+                ),
+                if (subtitleParts.isNotEmpty) const SizedBox(width: 4),
+              ],
+              if (subtitleParts.isNotEmpty)
+                Flexible(
+                  child: HighlightedText(
+                    subtitleParts.join(' · '),
+                    query: highlight,
+                  ),
+                ),
+            ],
+          );
+
     return MergeSemantics(
       child: DecoratedBox(
         decoration: BoxDecoration(
@@ -81,43 +112,30 @@ class TransactionTile extends StatelessWidget {
             iconKey: category.icon,
             archived: category.isArchived,
           ),
-          title: HighlightedText(heading, query: highlight),
-          subtitle: subtitleParts.isEmpty && !repeats
-              ? null
-              : Row(
-                  children: [
-                    if (repeats) ...[
-                      Icon(
-                        Icons.repeat,
-                        size: 14,
-                        color: c.dim,
-                        semanticLabel: 'Repeating',
-                      ),
-                      if (subtitleParts.isNotEmpty) const SizedBox(width: 4),
-                    ],
-                    if (subtitleParts.isNotEmpty)
-                      Flexible(
-                        child: HighlightedText(
-                          subtitleParts.join(' · '),
-                          query: highlight,
-                        ),
-                      ),
-                  ],
-                ),
-          trailing: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 150),
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerRight,
-              child: Text(
-                amount,
-                style: monoText(
-                  size: 16,
-                  color: isIncome ? c.received : c.spent,
-                ),
-              ),
-            ),
+          title: HighlightedText(
+            heading,
+            query: highlight,
+            maxLines: stacked ? 2 : 1,
           ),
+          subtitle: stacked
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    FittedBox(fit: BoxFit.scaleDown, child: amountText),
+                    ?details,
+                  ],
+                )
+              : details,
+          trailing: stacked
+              ? null
+              : ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 150),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerRight,
+                    child: amountText,
+                  ),
+                ),
           titleTextStyle: theme.textTheme.bodyLarge?.copyWith(
             color: c.text,
             fontWeight: FontWeight.w500,

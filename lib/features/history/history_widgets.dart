@@ -113,7 +113,14 @@ class DayHeaderDelegate extends SliverPersistentHeaderDelegate {
           ),
           if (net != null) ...[
             const SizedBox(width: 12),
-            Text(net!, style: monoText(size: 14, color: colors.dim)),
+            // At most half the row, so a huge total never takes the date.
+            Flexible(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerRight,
+                child: Text(net!, style: monoText(size: 14, color: colors.dim)),
+              ),
+            ),
           ],
         ],
       ),

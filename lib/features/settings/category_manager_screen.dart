@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/design/text_scale.dart';
 import '../../core/theme.dart';
 import '../../data/database/app_database.dart';
 import '../../data/repositories/category_repository.dart';
@@ -72,39 +73,80 @@ class _CategoryList extends ConsumerWidget {
                 bottom: BorderSide(color: context.appColors.hairline),
               ),
               leading: CategoryTile(iconKey: c.icon),
-              title: Text(c.name),
+              // At large text a long single word would be cut mid-word, so it
+              // shrinks to fit; names of several words wrap as usual.
+              title: isLargeText(context) && !c.name.contains(' ')
+                  ? FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(c.name),
+                    )
+                  : Text(c.name),
               subtitle: c.isProtected ? const Text('Always available') : null,
-              trailing: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  // "Other" can change its icon but not its name or archive.
-                  IconButton(
-                    tooltip: 'Edit ${c.name}',
-                    icon: const Icon(Icons.edit_outlined),
-                    onPressed: () => showCategoryNameDialog(
-                      context,
-                      type: type,
-                      existing: c,
+              // At large text three buttons beside the name leave it a few
+              // letters, so they become one menu.
+              trailing: isLargeText(context)
+                  ? PopupMenuButton<String>(
+                      key: ValueKey('category-menu-${c.id}'),
+                      tooltip: 'Actions for ${c.name}',
+                      onSelected: (action) => switch (action) {
+                        'edit' => showCategoryNameDialog(
+                          context,
+                          type: type,
+                          existing: c,
+                        ),
+                        'merge' => _merge(context, repo, c, [
+                          for (final other in active)
+                            if (other.id != c.id) other,
+                        ]),
+                        _ => _archive(context, repo, c),
+                      },
+                      itemBuilder: (_) => [
+                        const PopupMenuItem(value: 'edit', child: Text('Edit')),
+                        if (!c.isProtected && active.length > 1)
+                          const PopupMenuItem(
+                            value: 'merge',
+                            child: Text('Merge into another'),
+                          ),
+                        if (!c.isProtected)
+                          const PopupMenuItem(
+                            value: 'archive',
+                            child: Text('Archive'),
+                          ),
+                      ],
+                    )
+                  : Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        // "Other" can change its icon but not its name or
+                        // archive.
+                        IconButton(
+                          tooltip: 'Edit ${c.name}',
+                          icon: const Icon(Icons.edit_outlined),
+                          onPressed: () => showCategoryNameDialog(
+                            context,
+                            type: type,
+                            existing: c,
+                          ),
+                        ),
+                        if (!c.isProtected && active.length > 1)
+                          IconButton(
+                            key: ValueKey('merge-${c.id}'),
+                            tooltip: 'Merge ${c.name} into another',
+                            icon: const Icon(Icons.merge_type),
+                            onPressed: () => _merge(context, repo, c, [
+                              for (final other in active)
+                                if (other.id != c.id) other,
+                            ]),
+                          ),
+                        if (!c.isProtected)
+                          IconButton(
+                            tooltip: 'Archive ${c.name}',
+                            icon: const Icon(Icons.archive_outlined),
+                            onPressed: () => _archive(context, repo, c),
+                          ),
+                      ],
                     ),
-                  ),
-                  if (!c.isProtected && active.length > 1)
-                    IconButton(
-                      key: ValueKey('merge-${c.id}'),
-                      tooltip: 'Merge ${c.name} into another',
-                      icon: const Icon(Icons.merge_type),
-                      onPressed: () => _merge(context, repo, c, [
-                        for (final other in active)
-                          if (other.id != c.id) other,
-                      ]),
-                    ),
-                  if (!c.isProtected)
-                    IconButton(
-                      tooltip: 'Archive ${c.name}',
-                      icon: const Icon(Icons.archive_outlined),
-                      onPressed: () => _archive(context, repo, c),
-                    ),
-                ],
-              ),
             ),
           if (archived.isNotEmpty) ...[
             Padding(

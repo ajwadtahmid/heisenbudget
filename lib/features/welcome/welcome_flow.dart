@@ -67,20 +67,32 @@ class _WelcomeFlowState extends ConsumerState<WelcomeFlow> {
     final theme = Theme.of(context);
     final c = context.appColors;
     final last = _page == _pageCount - 1;
+    // At large text on a small phone the pages are taller than the screen, so
+    // everything is tighter: what matters (the balance field, the facts) then
+    // shows without a scroll that nothing points to.
+    final large = isLargeText(context);
+    final pagePadding = EdgeInsets.fromLTRB(24, large ? 8 : 24, 24, 16);
 
     Widget heading(String text) => Padding(
-      padding: const EdgeInsets.only(bottom: Gap.l),
+      padding: EdgeInsets.only(bottom: large ? Gap.m : Gap.l),
       child: Text(
         text,
-        style: theme.textTheme.headlineMedium?.copyWith(
-          fontWeight: FontWeight.w600,
-          color: c.text,
-        ),
+        style:
+            (large
+                    ? theme.textTheme.titleLarge
+                    : theme.textTheme.headlineMedium)
+                ?.copyWith(fontWeight: FontWeight.w600, color: c.text),
       ),
     );
 
+    final openingIntro = Text(
+      'How much do you have right now? It becomes your starting balance. You '
+      'can skip this and set it later in Settings.',
+      style: theme.textTheme.bodyMedium?.copyWith(color: c.dim),
+    );
+
     Widget fact(IconData icon, String text) => Container(
-      padding: const EdgeInsets.symmetric(vertical: 16),
+      padding: EdgeInsets.symmetric(vertical: large ? 6 : 16),
       decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: c.hairline)),
       ),
@@ -116,15 +128,19 @@ class _WelcomeFlowState extends ConsumerState<WelcomeFlow> {
                   // 1. What this app is.
                   Center(
                     child: SingleChildScrollView(
-                      padding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
+                      padding: pagePadding,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const AppLogo(
-                            key: ValueKey('welcome-logo'),
-                            size: 72,
-                          ),
-                          const SizedBox(height: Gap.xl),
+                          // Decorative; at large text the room goes to the
+                          // facts below it.
+                          if (!large) ...[
+                            const AppLogo(
+                              key: ValueKey('welcome-logo'),
+                              size: 72,
+                            ),
+                            const SizedBox(height: Gap.xl),
+                          ],
                           heading('Your money,\nmeasured.'),
                           fact(
                             Icons.airplanemode_active_outlined,
@@ -145,7 +161,7 @@ class _WelcomeFlowState extends ConsumerState<WelcomeFlow> {
                   // 2. Make it yours.
                   Center(
                     child: SingleChildScrollView(
-                      padding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
+                      padding: pagePadding,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -192,20 +208,17 @@ class _WelcomeFlowState extends ConsumerState<WelcomeFlow> {
                   // 3. Opening balance.
                   Center(
                     child: SingleChildScrollView(
-                      padding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
+                      padding: pagePadding,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           heading('Opening balance'),
-                          Text(
-                            'How much do you have right now? It becomes your '
-                            'starting balance. You can skip this and set it '
-                            'later in Settings.',
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              color: c.dim,
-                            ),
-                          ),
-                          const SizedBox(height: Gap.xl),
+                          // At large text the field comes first: the
+                          // explanation would push it below the footer.
+                          if (!large) ...[
+                            openingIntro,
+                            const SizedBox(height: Gap.xl),
+                          ],
                           ClampedTextScale(
                             child: TextField(
                               key: const ValueKey('opening-field'),
@@ -247,6 +260,10 @@ class _WelcomeFlowState extends ConsumerState<WelcomeFlow> {
                               },
                             ),
                           ),
+                          if (large) ...[
+                            const SizedBox(height: Gap.m),
+                            openingIntro,
+                          ],
                         ],
                       ),
                     ),
@@ -256,11 +273,7 @@ class _WelcomeFlowState extends ConsumerState<WelcomeFlow> {
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
-              child: _bottomBar(
-                c,
-                last: last,
-                large: MediaQuery.textScalerOf(context).scale(14) > 14 * 1.3,
-              ),
+              child: _bottomBar(c, last: last, large: large),
             ),
           ],
         ),

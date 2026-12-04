@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/category_icons.dart';
 import '../../core/constants.dart';
+import '../../core/design/text_scale.dart';
 import '../../data/database/app_database.dart';
 import '../../data/repositories/category_repository.dart';
 import '../../domain/transaction_type.dart';
@@ -94,7 +95,17 @@ class _CategoryDialogState extends ConsumerState<_CategoryDialog> {
     final editing = existing != null;
     final protected = existing?.isProtected ?? false;
     return AlertDialog(
-      title: Text(editing ? 'Edit category' : 'New category'),
+      // The keyboard leaves a small phone little height: less margin, and a
+      // one-line title that does not grow with the text size, so the Name
+      // field keeps the room.
+      insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+      title: ClampedTextScale(
+        child: Text(
+          editing ? 'Edit category' : 'New category',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+      ),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,

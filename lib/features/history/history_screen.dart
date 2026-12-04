@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/constants.dart';
+import '../../core/design/text_scale.dart';
 import '../../core/formatters.dart';
 import '../../core/theme.dart';
 import '../../data/repositories/transaction_repository.dart';
@@ -407,6 +408,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
   }) {
     final c = context.appColors;
     final theme = Theme.of(context);
+    final largeText = isLargeText(context);
 
     Widget row(TransactionWithCategory item) => Dismissible(
       key: ValueKey('tx-${item.transaction.id}'),
@@ -459,7 +461,14 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
               SliverPersistentHeader(
                 pinned: true,
                 delegate: DayHeaderDelegate(
-                  label: formatDayHeader(fromIsoDate(date)),
+                  // The year is left off at large text for this year's days:
+                  // with the day's total beside it, the date would be cut.
+                  label: formatDayHeader(
+                    fromIsoDate(date),
+                    withYear:
+                        !largeText ||
+                        fromIsoDate(date).year != ref.read(clockProvider).year,
+                  ),
                   // A one-entry day's total would just repeat its row.
                   net: count > 1
                       ? formatMoney(net, symbol, showPlus: true)

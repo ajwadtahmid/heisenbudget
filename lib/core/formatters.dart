@@ -25,8 +25,9 @@ String centsToInputText(int cents) {
 /// `Oct 5, 2026`
 String formatDate(DateTime d) => DateFormat.yMMMd().format(d);
 
-/// `Mon, Oct 5, 2026`
-String formatDayHeader(DateTime d) => DateFormat.yMMMEd().format(d);
+/// `Mon, Oct 5, 2026`, or `Mon, Oct 5` without the year.
+String formatDayHeader(DateTime d, {bool withYear = true}) =>
+    (withYear ? DateFormat.yMMMEd() : DateFormat.MMMEd()).format(d);
 
 /// `October 2026`
 String formatMonth(DateTime d) => DateFormat.yMMMM().format(d);

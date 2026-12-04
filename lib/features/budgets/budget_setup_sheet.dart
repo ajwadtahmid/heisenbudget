@@ -164,6 +164,11 @@ class _BudgetSetupState extends ConsumerState<_BudgetSetup> {
     final c = context.appColors;
     final symbol = ref.watch(settingsProvider.select((s) => s.currencySymbol));
     final count = _ticked.length;
+    final largeText = isLargeText(context);
+    final title = Padding(
+      padding: EdgeInsets.fromLTRB(largeText ? 8 : 20, 0, 20, Gap.xs),
+      child: Text('Set several limits', style: theme.textTheme.titleLarge),
+    );
 
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
@@ -171,22 +176,7 @@ class _BudgetSetupState extends ConsumerState<_BudgetSetup> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, Gap.xs),
-            child: Text(
-              'Set several limits',
-              style: theme.textTheme.titleLarge,
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, Gap.s),
-            child: Text(
-              'Monthly limits, starting this month. Amounts are the average of '
-              'the last three months where there was spending. Untick what '
-              'you do not want a limit on.',
-              style: theme.textTheme.bodySmall?.copyWith(color: c.dim),
-            ),
-          ),
+          if (!largeText) title,
           if (_loading)
             const Padding(
               padding: EdgeInsets.all(Gap.xl),
@@ -198,6 +188,19 @@ class _BudgetSetupState extends ConsumerState<_BudgetSetup> {
                 shrinkWrap: true,
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 children: [
+                  // With the list, not above it: at large text the title and
+                  // intro would fill the sheet and leave the rows a window of
+                  // two.
+                  if (largeText) title,
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(8, 0, 8, Gap.s),
+                    child: Text(
+                      'Monthly limits, starting this month. Amounts are the '
+                      'average of the last three months where there was '
+                      'spending. Untick what you do not want a limit on.',
+                      style: theme.textTheme.bodySmall?.copyWith(color: c.dim),
+                    ),
+                  ),
                   for (final category in widget.categories)
                     _row(category, symbol),
                 ],
@@ -234,6 +237,31 @@ class _BudgetSetupState extends ConsumerState<_BudgetSetup> {
   Widget _row(CategoryRow category, String symbol) {
     final id = category.id;
     final on = _ticked.contains(id);
+    // At large text the name column beside a fixed amount field is a few
+    // letters wide, so the field goes under the name instead.
+    final stacked = isLargeText(context);
+    final amount = ClampedTextScale(
+      child: TextField(
+        key: ValueKey('setup-amount-$id'),
+        controller: _amounts[id],
+        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+        decoration: InputDecoration(
+          prefixText: symbol,
+          hintText: 'Amount',
+          errorText: _errors[id],
+          errorMaxLines: 2,
+          isDense: true,
+        ),
+        onChanged: (text) {
+          // Typing an amount means the person wants the limit.
+          if (text.trim().isNotEmpty && !_ticked.contains(id)) {
+            _toggle(id, true);
+          } else if (_errors.containsKey(id)) {
+            setState(() => _errors.remove(id));
+          }
+        },
+      ),
+    );
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: Gap.xs),
       child: Row(
@@ -249,41 +277,31 @@ class _BudgetSetupState extends ConsumerState<_BudgetSetup> {
             child: CategoryTile(iconKey: category.icon, size: 32),
           ),
           const SizedBox(width: Gap.m),
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.only(top: 14),
-              child: Text(category.name),
-            ),
-          ),
-          const SizedBox(width: Gap.m),
-          SizedBox(
-            width: 124,
-            child: ClampedTextScale(
-              child: TextField(
-                key: ValueKey('setup-amount-$id'),
-                controller: _amounts[id],
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
+          if (stacked)
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.only(top: 14, right: Gap.s),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(category.name),
+                    const SizedBox(height: Gap.s),
+                    amount,
+                  ],
                 ),
-                decoration: InputDecoration(
-                  prefixText: symbol,
-                  hintText: 'Amount',
-                  errorText: _errors[id],
-                  errorMaxLines: 2,
-                  isDense: true,
-                ),
-                onChanged: (text) {
-                  // Typing an amount means the person wants the limit.
-                  if (text.trim().isNotEmpty && !_ticked.contains(id)) {
-                    _toggle(id, true);
-                  } else if (_errors.containsKey(id)) {
-                    setState(() => _errors.remove(id));
-                  }
-                },
+              ),
+            )
+          else ...[
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.only(top: 14),
+                child: Text(category.name),
               ),
             ),
-          ),
-          const SizedBox(width: Gap.s),
+            const SizedBox(width: Gap.m),
+            SizedBox(width: 124, child: amount),
+            const SizedBox(width: Gap.s),
+          ],
         ],
       ),
     );
