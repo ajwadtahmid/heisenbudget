@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'dart:ui' show Rect;
 
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -11,6 +12,15 @@ import 'backup_data.dart';
 import 'csv_import.dart' show maxCsvBytes;
 
 enum FileShareOutcome { selected, dismissed, unavailable }
+
+/// A file the person chose, read lazily (the picker has already copied it
+/// into the app's cache by the time one of these exists).
+class PickedFile {
+  const PickedFile({required this.length, required this.readAsBytes});
+
+  final Future<int?> Function() length;
+  final Future<Uint8List> Function() readAsBytes;
+}
 
 /// The only place that talks to the phone's share sheet and file picker.
 /// Tests replace it with a fake.
@@ -75,13 +85,47 @@ class FileExchange {
     required String mimeType,
     required Uint8List bytes,
   }) async {
-    final saved = await FilePicker.saveFile(
-      dialogTitle: 'Save your backup',
-      fileName: fileName,
-      mimeType: mimeType,
-      bytes: bytes,
-    );
-    return saved != null;
+    try {
+      final saved = await writeWithDialog(
+        fileName: fileName,
+        mimeType: mimeType,
+        bytes: bytes,
+      );
+      return saved != null;
+    } finally {
+      // On iOS the picker first writes the whole backup to a temporary file,
+      // and neither a save nor a cancel removes it.
+      await dropPickerCopies();
+    }
+  }
+
+  /// The plugin calls, so a test can stand in for them.
+  @visibleForTesting
+  Future<Uri?> writeWithDialog({
+    required String fileName,
+    required String mimeType,
+    required Uint8List bytes,
+  }) => FilePicker.saveFile(
+    dialogTitle: 'Save your backup',
+    fileName: fileName,
+    mimeType: mimeType,
+    bytes: bytes,
+  );
+
+  @visibleForTesting
+  Future<PickedFile?> choose(String title) async {
+    final file = await FilePicker.pickFile(dialogTitle: title);
+    if (file == null) return null;
+    return PickedFile(length: file.length, readAsBytes: file.readAsBytes);
+  }
+
+  /// Asks the picker to delete its own cached copies. Never throws: a copy
+  /// left behind is swept later by [clearOldExports].
+  @visibleForTesting
+  Future<void> dropPickerCopies() async {
+    try {
+      await FilePicker.clearTemporaryFiles();
+    } catch (_) {}
   }
 
   /// Deletes every temporary copy made for sharing (they hold financial
@@ -89,7 +133,7 @@ class FileExchange {
   Future<void> clearTemporaryFiles() async {
     final root = await temporaryDirectory();
     var failed = false;
-    for (final name in ['exports', 'share_plus', 'file_picker']) {
+    for (final name in ['exports', 'share_plus', ..._pickerFolders]) {
       try {
         final dir = Directory('${root.path}/$name');
         if (await dir.exists()) await dir.delete(recursive: true);
@@ -104,6 +148,10 @@ class FileExchange {
     }
   }
 
+  /// Where the picker keeps its copies: `file_picker` on Android,
+  /// `flutter_file_picker` on iOS.
+  static const _pickerFolders = ['file_picker', 'flutter_file_picker'];
+
   /// Expire both Dart sources and plugin-owned Android attachments. Retain
   /// fresh files so delayed recipients can still read their granted URI.
   Future<void> clearOldExports() async {
@@ -116,6 +164,18 @@ class FileExchange {
         await for (final entry in dir.list()) {
           if (entry is File && (await entry.lastModified()).isBefore(cutoff)) {
             await entry.delete();
+          }
+        }
+        if (await dir.list().isEmpty) await dir.delete();
+      }
+      // A picker copy that outlived its pick (the app was closed during it).
+      // Each copy sits in a folder of its own.
+      for (final name in _pickerFolders) {
+        final dir = Directory('${root.path}/$name');
+        if (!await dir.exists()) continue;
+        await for (final entry in dir.list()) {
+          if ((await entry.stat()).modified.isBefore(cutoff)) {
+            await entry.delete(recursive: true);
           }
         }
         if (await dir.list().isEmpty) await dir.delete();
@@ -143,18 +203,18 @@ class FileExchange {
     required int limit,
     required String tooLarge,
   }) async {
-    final file = await FilePicker.pickFile(dialogTitle: title);
+    final file = await choose(title);
     if (file == null) return null;
-    final length = await file.length();
-    if (length != null && length > limit) {
-      throw BackupFormatException(tooLarge);
-    }
-    final bytes = await file.readAsBytes();
     // On Android the picker works on a copy in the app's cache; it holds the
-    // whole backup, so it goes once the bytes are read.
+    // whole file, so it goes however the read ends (too large, unreadable).
     try {
-      await FilePicker.clearTemporaryFiles();
-    } catch (_) {}
-    return bytes;
+      final length = await file.length();
+      if (length != null && length > limit) {
+        throw BackupFormatException(tooLarge);
+      }
+      return await file.readAsBytes();
+    } finally {
+      await dropPickerCopies();
+    }
   }
 }
