@@ -80,7 +80,7 @@ Future<void> showTransactionMenu(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, Gap.s),
+              padding: const EdgeInsets.fromLTRB(Gap.page, 0, Gap.page, Gap.s),
               child: Text(
                 '${tx.title ?? item.category.name}  ${formatMoney(signed, symbol, showPlus: true)}',
                 style: theme.textTheme.titleMedium,

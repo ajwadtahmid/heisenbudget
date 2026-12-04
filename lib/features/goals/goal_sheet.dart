@@ -170,7 +170,7 @@ class _GoalSheetState extends ConsumerState<_GoalSheet> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final c = context.appColors;
-    final symbol = ref.watch(settingsProvider.select((s) => s.currencySymbol));
+    final symbol = ref.watch(currencySymbolProvider);
 
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),

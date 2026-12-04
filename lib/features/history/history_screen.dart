@@ -162,7 +162,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
       }
     });
     final filter = ref.watch(historyFilterProvider);
-    final symbol = ref.watch(settingsProvider.select((s) => s.currencySymbol));
+    final symbol = ref.watch(currencySymbolProvider);
     final page = ref.watch(historyListProvider);
     final loaded = page.value;
     final items = (loaded?.rows ?? const <TransactionWithCategory>[])
@@ -319,7 +319,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
 
   Widget _searchField() {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 4, 20, 4),
+      padding: const EdgeInsets.fromLTRB(Gap.page, 4, Gap.page, 4),
       child: TextField(
         key: const ValueKey('search-field'),
         controller: _searchController,
@@ -361,7 +361,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
     final net = totals.netCents;
     final n = totals.count;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+      padding: const EdgeInsets.fromLTRB(Gap.page, 0, Gap.page, 8),
       child: Align(
         alignment: Alignment.centerLeft,
         child: Text(

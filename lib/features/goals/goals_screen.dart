@@ -50,7 +50,7 @@ class GoalsScreen extends ConsumerWidget {
       );
     } else {
       body = ReorderableListView.builder(
-        padding: const EdgeInsets.fromLTRB(20, 4, 8, 40),
+        padding: const EdgeInsets.fromLTRB(Gap.page, 4, 8, 40),
         buildDefaultDragHandles: false,
         header: Padding(
           padding: const EdgeInsets.only(right: 12, bottom: Gap.s),

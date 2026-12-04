@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:intl/intl.dart';
 
 import '../../core/design/text_scale.dart';
 import '../../core/formatters.dart';
@@ -7,6 +6,7 @@ import '../../core/theme.dart';
 import '../../domain/category_spend.dart' show purityText;
 import '../../domain/trends.dart';
 import '../home/spectrum_chart.dart' show GraticulePainter;
+import '../../core/design/motion.dart';
 
 /// One month on the trace: what came in (green) and what went out (amber), or
 /// just what went out for a single category.
@@ -39,10 +39,8 @@ class TracePoint {
   int? get net => received == null ? null : received! - spent;
 }
 
-String _monthLabel(MonthTotals t) =>
-    DateFormat.MMM().format(DateTime(t.month.year, t.month.month));
-String _monthTitle(MonthTotals t) =>
-    formatMonth(DateTime(t.month.year, t.month.month));
+String _monthLabel(MonthTotals t) => formatMonthShort(t.month);
+String _monthTitle(MonthTotals t) => formatBudgetMonth(t.month);
 
 /// The points for money in and out.
 List<TracePoint> tracePointsOf(List<MonthTotals> totals) => [
@@ -159,9 +157,7 @@ class _TraceChartState extends State<TraceChart> {
                 TweenAnimationBuilder<double>(
                   key: ValueKey(signature),
                   tween: Tween(begin: reduce ? 1 : 0, end: 1),
-                  duration: reduce
-                      ? Duration.zero
-                      : const Duration(milliseconds: 700),
+                  duration: motion(context, Motion.chart),
                   builder: (context, t, _) => Row(
                     children: [
                       for (var i = 0; i < points.length; i++)

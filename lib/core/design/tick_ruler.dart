@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../domain/date_range.dart';
 import 'app_colors.dart';
+import 'motion.dart';
 
 /// A ruler of ticks under the period control: one tick per day of the period
 /// (per week for very long ranges). Days up to today are drawn solid, days to
@@ -25,7 +26,7 @@ class TickRuler extends StatelessWidget {
           // The ruler fills in once when it appears or the period changes.
           key: ValueKey((range.start, range.end)),
           tween: Tween(begin: reduce ? 1 : 0, end: 1),
-          duration: reduce ? Duration.zero : const Duration(milliseconds: 420),
+          duration: motion(context, Motion.ruler),
           curve: Curves.easeOutCubic,
           builder: (context, progress, _) => CustomPaint(
             painter: _TickPainter(

@@ -25,6 +25,7 @@ import 'providers/recurring_providers.dart';
 import 'providers/settings_providers.dart';
 import 'providers/trends_providers.dart';
 import 'providers/transaction_providers.dart';
+import 'core/design/motion.dart';
 
 /// What Home and History show. They are listened to here, above the
 /// navigator, so they stay current while a page (a Settings page, say) covers
@@ -180,9 +181,7 @@ class _Root extends ConsumerWidget {
     }
 
     return AnimatedSwitcher(
-      duration: MediaQuery.disableAnimationsOf(context)
-          ? Duration.zero
-          : const Duration(milliseconds: 250),
+      duration: motion(context, Motion.fade),
       child: child,
     );
   }

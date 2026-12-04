@@ -21,7 +21,7 @@ class TransactionTile extends StatelessWidget {
     this.onLongPress,
     this.highlight,
     this.showDate = false,
-    this.contentPadding = const EdgeInsets.symmetric(horizontal: 20),
+    this.contentPadding = const EdgeInsets.symmetric(horizontal: Gap.page),
   });
 
   final TransactionWithCategory item;

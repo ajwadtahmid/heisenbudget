@@ -30,7 +30,7 @@ class BudgetsScreen extends ConsumerWidget {
     final loaded = ref.watch(budgetOverviewProvider);
     final overview = loaded.value;
     final startDay = ref.watch(monthStartDayProvider);
-    final symbol = ref.watch(settingsProvider.select((s) => s.currencySymbol));
+    final symbol = ref.watch(currencySymbolProvider);
     final theme = Theme.of(context);
     final c = context.appColors;
 
@@ -71,7 +71,7 @@ class BudgetsScreen extends ConsumerWidget {
       );
     } else {
       body = ListView(
-        padding: const EdgeInsets.fromLTRB(20, 4, 20, 40),
+        padding: const EdgeInsets.fromLTRB(Gap.page, 4, Gap.page, 40),
         children: [
           if (overview.overall != null)
             BudgetGauge(
@@ -181,7 +181,7 @@ class BudgetsScreen extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, Gap.s),
+              padding: const EdgeInsets.fromLTRB(Gap.page, 0, Gap.page, Gap.s),
               child: Text(
                 'Put a limit on',
                 style: Theme.of(sheetContext).textTheme.titleLarge,

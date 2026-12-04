@@ -23,7 +23,7 @@ class FavoritesScreen extends ConsumerWidget {
     final favoritesAsync = ref.watch(favoritesProvider);
     final favorites = favoritesAsync.value ?? const [];
     final categories = ref.watch(allCategoriesProvider).value ?? const [];
-    final symbol = ref.watch(settingsProvider.select((s) => s.currencySymbol));
+    final symbol = ref.watch(currencySymbolProvider);
     final c = context.appColors;
 
     CategoryRow? categoryOf(FavoriteRow f) =>
@@ -67,7 +67,12 @@ class FavoritesScreen extends ConsumerWidget {
           : Column(
               children: [
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 4, 20, Gap.s),
+                  padding: const EdgeInsets.fromLTRB(
+                    Gap.page,
+                    4,
+                    Gap.page,
+                    Gap.s,
+                  ),
                   child: Align(
                     alignment: Alignment.centerLeft,
                     child: Text(
@@ -80,7 +85,9 @@ class FavoritesScreen extends ConsumerWidget {
                 ),
                 SwitchListTile(
                   key: const ValueKey('favorite-shortcut'),
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 20),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: Gap.page,
+                  ),
                   title: const Text('Launcher shortcut'),
                   subtitle: const Text(
                     'Show the first favorite when you press and hold the app '
@@ -96,7 +103,7 @@ class FavoritesScreen extends ConsumerWidget {
                 ),
                 Expanded(
                   child: ReorderableListView.builder(
-                    padding: const EdgeInsets.fromLTRB(20, 0, 8, 40),
+                    padding: const EdgeInsets.fromLTRB(Gap.page, 0, 8, 40),
                     buildDefaultDragHandles: false,
                     itemCount: favorites.length,
                     onReorderItem: (from, to) {

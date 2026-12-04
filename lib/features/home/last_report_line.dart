@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 
+import '../../core/formatters.dart';
 import '../../core/theme.dart';
 import '../../providers/month_report_providers.dart';
 import '../../providers/settings_providers.dart';
@@ -19,7 +19,7 @@ class LastReportLine extends ConsumerWidget {
     final c = context.appColors;
     final theme = Theme.of(context);
     final copy = ref.watch(copyProvider);
-    final name = DateFormat.MMMM().format(DateTime(month.year, month.month));
+    final name = formatMonthName(month);
     final text = copy.lastReport(name);
 
     return Semantics(

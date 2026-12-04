@@ -233,7 +233,7 @@ A green-cast ink ground with bone-white text, one amber, one green, and a ration
 
 ## Layout
 
-A single left-aligned column on a 4dp grid. Gap tokens: xs 4, s 8, m 12, l 16, xl 24, xxl 32. Screens use 20dp side padding; Home scrolls with 120dp bottom padding to clear the add key. Section breaks are 24dp (Gap.xl), label to content 12dp. Ledger summary rows are 40dp display-only rows; every tappable thing is at least 48dp (text buttons 48x48, period select 48dp, accent swatches 48dp targets around 36dp discs, step arrows are standard icon buttons). Rows hold their height and scale their content down together (FittedBox) rather than overflow.
+A single left-aligned column on a 4dp grid. Gap tokens: xs 4, s 8, m 12, l 16, xl 24, xxl 32, page 20. Screens use 20dp side padding (`Gap.page`); Home scrolls with 120dp bottom padding to clear the add key. Section breaks are 24dp (Gap.xl), label to content 12dp. Ledger summary rows are 40dp display-only rows; every tappable thing is at least 48dp (text buttons 48x48, period select 48dp, accent swatches 48dp targets around 36dp discs, step arrows are standard icon buttons). Rows hold their height and scale their content down together (FittedBox) rather than overflow.
 
 Text scaling to 200% is a strategy, not a hope. Body text and rows reflow and wrap. Big readouts (balance, amount entry, chart labels) are capped at 130% text scale and shrink to fit. Above 130% the wide add key collapses to an icon-only key, and the theme-mode segmented bar becomes wrapping chips. Navigation is a three-tab bar (Home, History, Settings), 68dp, hairline above.
 

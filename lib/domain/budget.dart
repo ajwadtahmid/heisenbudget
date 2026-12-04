@@ -14,13 +14,16 @@ class BudgetMonth implements Comparable<BudgetMonth> {
 
   /// Reads `2026-10`.
   factory BudgetMonth.parse(String key) {
-    final m = RegExp(r'^(\d{4})-(\d{2})$').firstMatch(key);
-    if (m == null) throw FormatException('Not a budget month', key);
-    final month = int.parse(m[2]!);
-    if (month < 1 || month > 12) {
-      throw FormatException('Not a budget month', key);
-    }
-    return BudgetMonth(int.parse(m[1]!), month);
+    final month = tryParse(key);
+    if (month == null) throw FormatException('Not a budget month', key);
+    return month;
+  }
+
+  /// Reads `2026-10`, or null when [key] is anything else.
+  static BudgetMonth? tryParse(String key) {
+    final m = RegExp(r'^(\d{4})-(0[1-9]|1[0-2])$').firstMatch(key);
+    if (m == null) return null;
+    return BudgetMonth(int.parse(m[1]!), int.parse(m[2]!));
   }
 
   /// The budget month that [date] falls in.
@@ -41,6 +44,10 @@ class BudgetMonth implements Comparable<BudgetMonth> {
   String get key =>
       '${year.toString().padLeft(4, '0')}-'
       '${month.toString().padLeft(2, '0')}';
+
+  /// The first of the calendar month with this year and number: the date to
+  /// format a month's name from.
+  DateTime get firstOfMonth => DateTime(year, month);
 
   /// This month moved by [months] (negative for earlier).
   BudgetMonth shift(int months) {

@@ -96,7 +96,7 @@ class DayHeaderDelegate extends SliverPersistentHeaderDelegate {
     return Container(
       height: 40,
       alignment: Alignment.centerLeft,
-      padding: const EdgeInsets.symmetric(horizontal: 20),
+      padding: const EdgeInsets.symmetric(horizontal: Gap.page),
       decoration: BoxDecoration(
         color: colors.panel,
         border: Border(bottom: BorderSide(color: colors.hairline)),

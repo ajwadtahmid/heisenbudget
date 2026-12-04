@@ -11,6 +11,7 @@ import 'money_screen.dart';
 import 'reports_screen.dart';
 import 'this_month_screen.dart';
 import 'trends_screen.dart';
+import '../../core/theme.dart';
 
 /// The Insights tab: the month-end report when one is due, then a row to each
 /// page (money in and out, goals, trends, this month, reports).
@@ -35,7 +36,7 @@ class InsightsScreen extends ConsumerWidget {
         ],
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
+        padding: const EdgeInsets.fromLTRB(Gap.page, 8, Gap.page, 40),
         children: [
           const ReportNoticeCard(),
           InsightRow(

@@ -100,3 +100,8 @@ class SettingsNotifier extends Notifier<AppSettings> {
 final copyProvider = Provider<Copy>(
   (ref) => Copy(lab: ref.watch(settingsProvider.select((s) => s.labFlavor))),
 );
+
+/// The currency symbol every amount is written with.
+final currencySymbolProvider = Provider<String>(
+  (ref) => ref.watch(settingsProvider.select((s) => s.currencySymbol)),
+);

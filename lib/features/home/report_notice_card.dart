@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 
+import '../../core/formatters.dart';
 import '../../core/theme.dart';
 import '../../providers/month_report_providers.dart';
 import '../../providers/settings_providers.dart';
@@ -20,9 +20,7 @@ class ReportNoticeCard extends ConsumerWidget {
     final c = context.appColors;
     final theme = Theme.of(context);
     final copy = ref.watch(copyProvider);
-    final title = copy.reportReady(
-      DateFormat.MMMM().format(DateTime(month.year, month.month)),
-    );
+    final title = copy.reportReady(formatMonthName(month));
     const body =
         'What came in and went out, how your budgets did, and what to do next.';
 

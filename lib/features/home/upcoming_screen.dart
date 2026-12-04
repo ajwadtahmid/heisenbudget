@@ -26,7 +26,7 @@ class _UpcomingScreenState extends ConsumerState<UpcomingScreen> {
   @override
   Widget build(BuildContext context) {
     final items = ref.watch(upcomingProvider(_days));
-    final symbol = ref.watch(settingsProvider.select((s) => s.currencySymbol));
+    final symbol = ref.watch(currencySymbolProvider);
     final today = ref.watch(clockProvider);
     final theme = Theme.of(context);
     final c = context.appColors;
@@ -67,7 +67,7 @@ class _UpcomingScreenState extends ConsumerState<UpcomingScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('Upcoming')),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 4, 20, 40),
+        padding: const EdgeInsets.fromLTRB(Gap.page, 4, Gap.page, 40),
         children: [
           Text(
             'Planned from your repeating transactions. None of it counts in '

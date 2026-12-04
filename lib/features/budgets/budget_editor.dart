@@ -425,7 +425,7 @@ class _BudgetEditorState extends ConsumerState<_BudgetEditor> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final c = context.appColors;
-    final symbol = ref.watch(settingsProvider.select((s) => s.currencySymbol));
+    final symbol = ref.watch(currencySymbolProvider);
     final range = _range;
     final suggestion = _suggestion;
     final isNew = _current == null;

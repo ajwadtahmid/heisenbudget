@@ -25,6 +25,9 @@ abstract final class Gap {
   static const double l = 16;
   static const double xl = 24;
   static const double xxl = 32;
+
+  /// The side padding of a screen.
+  static const double page = 20;
 }
 
 ThemeData lightTheme({

@@ -35,6 +35,7 @@ import '../shared/sheet_header.dart';
 import 'new_category_dialog.dart';
 import 'transaction_draft.dart';
 import 'repeat_sheet.dart';
+import '../../core/design/motion.dart';
 
 /// Opens the Add form, or the Edit form when [editId] is given. A [draft]
 /// starts the Add form with those values filled in.
@@ -305,9 +306,7 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
       if (amount != null && parseMoney(_amount.text).error != null) {
         Scrollable.ensureVisible(
           amount,
-          duration: MediaQuery.disableAnimationsOf(context)
-              ? Duration.zero
-              : const Duration(milliseconds: 200),
+          duration: motion(context, Motion.scroll),
         );
       }
       return;
@@ -483,7 +482,7 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
   Widget _quickAddRow(BuildContext context, List<CategoryRow> categories) {
     final favorites = ref.watch(favoritesProvider).value ?? const [];
     if (!_showQuickAdd || favorites.isEmpty) return const SizedBox.shrink();
-    final symbol = ref.watch(settingsProvider.select((s) => s.currencySymbol));
+    final symbol = ref.watch(currencySymbolProvider);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -618,7 +617,7 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
 
   @override
   Widget build(BuildContext context) {
-    final symbol = ref.watch(settingsProvider.select((s) => s.currencySymbol));
+    final symbol = ref.watch(currencySymbolProvider);
     final active = ref.watch(activeCategoriesProvider(_type)).value ?? const [];
     final all = ref.watch(allCategoriesProvider).value ?? const [];
     final selected = _selectedCategory(active);

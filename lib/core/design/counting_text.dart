@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'motion.dart';
+
 /// A readout that counts to its new value instead of jumping, like an
 /// instrument settling. Honors the system reduce-motion setting.
 ///
@@ -22,10 +24,9 @@ class CountingText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final reduce = MediaQuery.disableAnimationsOf(context);
     return TweenAnimationBuilder<int>(
       tween: IntTween(end: value),
-      duration: reduce ? Duration.zero : const Duration(milliseconds: 350),
+      duration: motion(context, Motion.count),
       curve: Curves.easeOutCubic,
       builder: (context, shown, _) => Text(
         format(shown),

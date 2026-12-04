@@ -79,7 +79,7 @@ class HomeScreen extends ConsumerWidget {
       body: SafeArea(
         bottom: false,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 120),
+          padding: const EdgeInsets.fromLTRB(Gap.page, 8, Gap.page, 120),
           children: [
             const HomeNoticeSlot(),
             Text(

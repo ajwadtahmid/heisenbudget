@@ -28,7 +28,7 @@ class AppearanceScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Appearance')),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 4, 20, 40),
+        padding: const EdgeInsets.fromLTRB(Gap.page, 4, Gap.page, 40),
         children: [
           label('Theme'),
           KeyedSubtree(

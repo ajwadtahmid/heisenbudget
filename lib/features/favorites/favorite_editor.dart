@@ -175,7 +175,7 @@ class _FavoriteEditorState extends ConsumerState<_FavoriteEditor> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final c = context.appColors;
-    final symbol = ref.watch(settingsProvider.select((s) => s.currencySymbol));
+    final symbol = ref.watch(currencySymbolProvider);
     final active = ref.watch(activeCategoriesProvider(_type)).value ?? const [];
     final all = ref.watch(allCategoriesProvider).value ?? const [];
     final selected = _selected(active);

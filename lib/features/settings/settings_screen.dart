@@ -15,6 +15,7 @@ import 'favorites_screen.dart';
 import 'money_dates_screen.dart';
 import 'recurring_screen.dart';
 import 'settings_widgets.dart';
+import '../../core/theme.dart';
 
 String _ruleCount(int n) => switch (n) {
   0 => 'Rent, salary, subscriptions',
@@ -54,7 +55,7 @@ class SettingsScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Settings')),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 4, 20, 40),
+        padding: const EdgeInsets.fromLTRB(Gap.page, 4, Gap.page, 40),
         children: [
           SettingsGroup(
             label: 'Appearance and numbers',

@@ -8,6 +8,7 @@ import '../../providers/settings_providers.dart';
 import '../shared/app_logo.dart';
 import '../shared/appearance_pickers.dart';
 import '../shared/amount_field.dart';
+import '../../core/design/motion.dart';
 
 /// First-run tour, three short steps. Everything chosen here applies at once
 /// (the app restyles behind it) and can be changed later in Settings. Skip is
@@ -34,9 +35,7 @@ class _WelcomeFlowState extends ConsumerState<WelcomeFlow> {
     super.dispose();
   }
 
-  Duration get _slide => MediaQuery.disableAnimationsOf(context)
-      ? Duration.zero
-      : const Duration(milliseconds: 280);
+  Duration get _slide => motion(context, Motion.slide);
 
   void _go(int page) =>
       _pages.animateToPage(page, duration: _slide, curve: Curves.easeOutCubic);

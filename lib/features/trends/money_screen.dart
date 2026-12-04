@@ -31,7 +31,7 @@ class _MoneyScreenState extends ConsumerState<MoneyScreen> {
     final theme = Theme.of(context);
     final c = context.appColors;
     final copy = ref.watch(copyProvider);
-    final symbol = ref.watch(settingsProvider.select((s) => s.currencySymbol));
+    final symbol = ref.watch(currencySymbolProvider);
     final window = ref.watch(trendWindowProvider);
     final totals = ref.watch(trendTotalsProvider(window));
 
@@ -51,7 +51,7 @@ class _MoneyScreenState extends ConsumerState<MoneyScreen> {
       final points = tracePointsOf(months);
       final withData = months.where((m) => !m.isEmpty).length;
       body = ListView(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
+        padding: const EdgeInsets.fromLTRB(Gap.page, 8, Gap.page, 40),
         children: [
           const TrendWindowChips(keyPrefix: 'trend-window'),
           const SizedBox(height: Gap.l),

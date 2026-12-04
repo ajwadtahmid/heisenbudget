@@ -23,7 +23,7 @@ class BudgetHistoryView extends ConsumerWidget {
     final filter = ref.watch(budgetHistoryFilterProvider);
     final loading = ref.watch(budgetHistoryProvider);
     final page = loading.value;
-    final symbol = ref.watch(settingsProvider.select((s) => s.currencySymbol));
+    final symbol = ref.watch(currencySymbolProvider);
     final startDay = ref.watch(monthStartDayProvider);
     final theme = Theme.of(context);
     final c = context.appColors;
@@ -42,7 +42,12 @@ class BudgetHistoryView extends ConsumerWidget {
                   SizedBox(
                     width: double.infinity,
                     child: Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
+                      padding: const EdgeInsets.fromLTRB(
+                        Gap.page,
+                        4,
+                        Gap.page,
+                        8,
+                      ),
                       child: Wrap(
                         alignment: WrapAlignment.spaceBetween,
                         spacing: 8,
@@ -231,7 +236,7 @@ class _List extends ConsumerWidget {
     if (!grouped) {
       slivers.add(
         SliverPadding(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
+          padding: const EdgeInsets.symmetric(horizontal: Gap.page),
           sliver: SliverList.builder(
             itemCount: rows.length,
             itemBuilder: (_, i) => tile(rows[i]),
@@ -261,7 +266,7 @@ class _List extends ConsumerWidget {
                 ),
               ),
               SliverPadding(
-                padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+                padding: const EdgeInsets.fromLTRB(Gap.page, 12, Gap.page, 0),
                 sliver: SliverList.builder(
                   itemCount: group.length,
                   itemBuilder: (_, i) => tile(group[i]),

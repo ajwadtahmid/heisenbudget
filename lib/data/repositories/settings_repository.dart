@@ -7,6 +7,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/currencies.dart';
 import '../../core/design/app_colors.dart' show AccentColor;
 import '../../core/design/app_font.dart' show AppFont;
+import '../../domain/budget.dart' show BudgetMonth;
+import '../../domain/iso_date.dart';
 import '../../domain/saved_filter.dart';
 import '../../domain/transaction_type.dart';
 import '../../domain/week_mode.dart';
@@ -178,9 +180,7 @@ class SettingsRepository {
   /// The stored month key, or null when it is missing or not a month.
   String? _reportSeenMonth() {
     final raw = _prefs.getString(_reportSeenKey);
-    return raw != null && RegExp(r'^\d{4}-(0[1-9]|1[0-2])$').hasMatch(raw)
-        ? raw
-        : null;
+    return raw == null ? null : BudgetMonth.tryParse(raw)?.key;
   }
 
   /// What is stored, skipping anything unreadable instead of failing.
@@ -243,12 +243,8 @@ class SettingsRepository {
       _prefs.setBool(_backupRemindersKey, value);
 
   /// The day before which no backup reminder shows (date only).
-  Future<void> setBackupSnoozedUntil(DateTime day) => _prefs.setString(
-    _backupSnoozedKey,
-    '${day.year.toString().padLeft(4, '0')}-'
-    '${day.month.toString().padLeft(2, '0')}-'
-    '${day.day.toString().padLeft(2, '0')}',
-  );
+  Future<void> setBackupSnoozedUntil(DateTime day) =>
+      _prefs.setString(_backupSnoozedKey, toIsoDate(day));
 
   /// Remembers that the report for the budget month [key] (`2026-09`) was
   /// opened.

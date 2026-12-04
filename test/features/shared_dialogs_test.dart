@@ -66,7 +66,7 @@ void main() {
       await open(
         tester,
         env,
-        List.filled(60, 'word').join(' ') + ' This cannot be undone.',
+        '${List.filled(60, 'word').join(' ')} This cannot be undone.',
       );
       expect(tester.takeException(), isNull);
       await tester.scrollUntilVisible(

@@ -523,8 +523,7 @@ List<BudgetLimitRow> _parseBudgetLimits(
     if (item['lengthDays'] == null &&
         item['unit'] == null &&
         legacyMonth != null) {
-      if (legacyMonth is! String ||
-          !RegExp(r'^\d{4}-(0[1-9]|1[0-2])$').hasMatch(legacyMonth)) {
+      if (legacyMonth is! String || BudgetMonth.tryParse(legacyMonth) == null) {
         throw _damaged(where, 'bad month');
       }
       unit = BudgetUnit.month;

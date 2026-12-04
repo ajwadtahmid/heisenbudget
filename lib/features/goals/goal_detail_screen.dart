@@ -67,7 +67,7 @@ class GoalDetailScreen extends ConsumerWidget {
     final theme = Theme.of(context);
     final c = context.appColors;
     final copy = ref.watch(copyProvider);
-    final symbol = ref.watch(settingsProvider.select((s) => s.currencySymbol));
+    final symbol = ref.watch(currencySymbolProvider);
     final view = ref.watch(goalViewProvider(goalId));
     final loaded = ref.watch(goalViewsProvider).hasValue;
 
@@ -105,7 +105,7 @@ class GoalDetailScreen extends ConsumerWidget {
         ],
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
+        padding: const EdgeInsets.fromLTRB(Gap.page, 8, Gap.page, 40),
         children: [
           Row(
             children: [

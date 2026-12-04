@@ -317,7 +317,7 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
     return AmountField(
       fieldKey: ValueKey(key),
       controller: c,
-      symbol: ref.watch(settingsProvider.select((s) => s.currencySymbol)),
+      symbol: ref.watch(currencySymbolProvider),
       labelText: label,
       size: 16,
       form: false,

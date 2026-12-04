@@ -189,7 +189,7 @@ class _CsvImportScreenState extends ConsumerState<CsvImportScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final c = context.appColors;
-    final symbol = ref.watch(settingsProvider.select((s) => s.currencySymbol));
+    final symbol = ref.watch(currencySymbolProvider);
     final rows = _rows;
     final analysis = _analysis;
     final bad = rows?.where((r) => !r.ok).toList() ?? const <ImportRow>[];
@@ -215,7 +215,7 @@ class _CsvImportScreenState extends ConsumerState<CsvImportScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('Import from CSV')),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 4, 20, 40),
+        padding: const EdgeInsets.fromLTRB(Gap.page, 4, Gap.page, 40),
         children: [
           Text(
             '$dataRows row${dataRows == 1 ? '' : 's'} found. Check which '

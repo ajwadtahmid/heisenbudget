@@ -3,7 +3,6 @@ import 'dart:ui' as ui;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 
 import '../../core/constants.dart';
 import '../../core/design/section_label.dart';
@@ -82,8 +81,7 @@ class _MonthReportScreenState extends ConsumerState<MonthReportScreen> {
       final data = await image.toByteData(format: ui.ImageByteFormat.png);
       if (data == null) throw StateError('The picture could not be made');
       final m = widget.month;
-      final name =
-          'heisenbudget-report-${m.year}-${m.month.toString().padLeft(2, '0')}.png';
+      final name = 'heisenbudget-report-${m.key}.png';
       await exchange.shareFile(
         fileName: name,
         mimeType: 'image/png',
@@ -169,9 +167,6 @@ class _ReportBody extends ConsumerWidget {
   final GlobalKey cardKey;
   final ScrollController controller;
 
-  static String _monthName(BudgetMonth m) =>
-      DateFormat.MMMM().format(DateTime(m.year, m.month));
-
   /// "$50.00 more than August", or "The same as August".
   static String _against(int delta, String symbol, String previous) {
     if (delta == 0) return 'The same as $previous';
@@ -184,18 +179,18 @@ class _ReportBody extends ConsumerWidget {
     final theme = Theme.of(context);
     final c = context.appColors;
     final copy = ref.watch(copyProvider);
-    final symbol = ref.watch(settingsProvider.select((s) => s.currencySymbol));
+    final symbol = ref.watch(currencySymbolProvider);
     final startDay = ref.watch(monthStartDayProvider);
     final t = report.totals;
     final before = report.previous;
-    final beforeName = before == null ? '' : _monthName(before.month);
+    final beforeName = before == null ? '' : formatMonthName(before.month);
     String? versus(int Function(MonthTotals) of) => before == null
         ? null
         : _against(of(t) - of(before), symbol, beforeName);
 
     return ListView(
       controller: controller,
-      padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
+      padding: const EdgeInsets.fromLTRB(Gap.page, 8, Gap.page, 40),
       children: [
         RepaintBoundary(
           key: cardKey,
@@ -207,9 +202,7 @@ class _ReportBody extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    DateFormat.yMMMM().format(
-                      DateTime(report.month.year, report.month.month),
-                    ),
+                    formatBudgetMonth(report.month),
                     key: const ValueKey('report-month'),
                     style: theme.textTheme.headlineSmall,
                   ),
@@ -472,7 +465,8 @@ class _ReportBody extends ConsumerWidget {
           ),
           AddToGoalSuggestion() => row(
             key: ValueKey('report-add-goal-${s.goalId}'),
-            text: '${s.name} had nothing added in ${_monthName(report.month)}.',
+            text:
+                '${s.name} had nothing added in ${formatMonthName(report.month)}.',
             action: 'Add to goal',
             onPressed: () {
               final view = ref.read(goalViewProvider(s.goalId));

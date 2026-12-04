@@ -243,7 +243,7 @@ class _EditorState extends ConsumerState<_Editor> {
     final rule = _rule;
     final theme = Theme.of(context);
     final c = context.appColors;
-    final symbol = ref.watch(settingsProvider.select((s) => s.currencySymbol));
+    final symbol = ref.watch(currencySymbolProvider);
     final active = ref.watch(activeCategoriesProvider(rule.type)).value ?? [];
     final all = ref.watch(allCategoriesProvider).value ?? const [];
     final chips = [...active];
@@ -267,7 +267,7 @@ class _EditorState extends ConsumerState<_Editor> {
       body: Form(
         key: _formKey,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
+          padding: const EdgeInsets.fromLTRB(Gap.page, 8, Gap.page, 40),
           children: [
             Text(
               rule.type == TransactionType.income ? 'Income' : 'Expense',

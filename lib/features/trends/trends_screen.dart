@@ -38,7 +38,7 @@ class TrendsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final copy = ref.watch(copyProvider);
-    final symbol = ref.watch(settingsProvider.select((s) => s.currencySymbol));
+    final symbol = ref.watch(currencySymbolProvider);
     final window = ref.watch(trendWindowProvider);
     final totals = ref.watch(trendTotalsProvider(window));
 
@@ -56,10 +56,9 @@ class TrendsScreen extends ConsumerWidget {
     } else {
       final months = totals.value!;
       final withData = months.where((m) => !m.isEmpty).length;
-      String nameOf(MonthTotals m) =>
-          formatMonth(DateTime(m.month.year, m.month.month));
+      String nameOf(MonthTotals m) => formatBudgetMonth(m.month);
       body = ListView(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
+        padding: const EdgeInsets.fromLTRB(Gap.page, 8, Gap.page, 40),
         children: [
           const TrendWindowChips(keyPrefix: 'trends-window'),
           if (withData > 0) ...[

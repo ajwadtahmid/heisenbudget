@@ -163,11 +163,16 @@ class _BudgetSetupState extends ConsumerState<_BudgetSetup> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final c = context.appColors;
-    final symbol = ref.watch(settingsProvider.select((s) => s.currencySymbol));
+    final symbol = ref.watch(currencySymbolProvider);
     final count = _ticked.length;
     final largeText = isLargeText(context);
     final title = Padding(
-      padding: EdgeInsets.fromLTRB(largeText ? 8 : 20, 0, 20, Gap.xs),
+      padding: EdgeInsets.fromLTRB(
+        largeText ? 8 : Gap.page,
+        0,
+        Gap.page,
+        Gap.xs,
+      ),
       child: Text('Set several limits', style: theme.textTheme.titleLarge),
     );
 
@@ -209,7 +214,12 @@ class _BudgetSetupState extends ConsumerState<_BudgetSetup> {
               ),
             ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, Gap.s, 20, Gap.m),
+            padding: const EdgeInsets.fromLTRB(
+              Gap.page,
+              Gap.s,
+              Gap.page,
+              Gap.m,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

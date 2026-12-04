@@ -4,6 +4,7 @@ import '../../core/category_icons.dart';
 import '../../core/theme.dart';
 import '../../core/formatters.dart';
 import '../../domain/category_spend.dart';
+import '../../core/design/motion.dart';
 
 /// Spending per category as sorted amber "peaks" over a faint graticule.
 ///
@@ -108,9 +109,7 @@ class _SpectrumChartState extends State<SpectrumChart> {
                 TweenAnimationBuilder<double>(
                   key: ValueKey(signature),
                   tween: Tween(begin: reduce ? 1 : 0, end: 1),
-                  duration: reduce
-                      ? Duration.zero
-                      : const Duration(milliseconds: 700),
+                  duration: motion(context, Motion.chart),
                   builder: (context, t, _) => Row(
                     children: [
                       for (var i = 0; i < bars.length; i++)

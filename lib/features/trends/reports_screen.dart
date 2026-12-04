@@ -8,6 +8,7 @@ import '../../providers/settings_providers.dart';
 import '../shared/empty_state.dart';
 import '../shared/fact_row.dart';
 import 'month_report_screen.dart';
+import '../../core/theme.dart';
 
 /// Opens the list of month-end reports over the app.
 Future<void> openReports(BuildContext context) {
@@ -22,7 +23,7 @@ class ReportsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final copy = ref.watch(copyProvider);
-    final symbol = ref.watch(settingsProvider.select((s) => s.currencySymbol));
+    final symbol = ref.watch(currencySymbolProvider);
     final months = ref.watch(reportMonthsProvider);
 
     final Widget body;
@@ -44,12 +45,12 @@ class ReportsScreen extends ConsumerWidget {
       );
     } else {
       body = ListView(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
+        padding: const EdgeInsets.fromLTRB(Gap.page, 8, Gap.page, 40),
         children: [
           for (final m in months.value!)
             FactRow(
               key: ValueKey('report-month-${m.month.key}'),
-              label: formatMonth(DateTime(m.month.year, m.month.month)),
+              label: formatBudgetMonth(m.month),
               subtitle: m.purity == null
                   ? 'Nothing received'
                   : copy.purity(purityText(m.purity!)),

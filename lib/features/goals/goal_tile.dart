@@ -67,7 +67,7 @@ class GoalTile extends ConsumerWidget {
     final theme = Theme.of(context);
     final c = context.appColors;
     final copy = ref.watch(copyProvider);
-    final symbol = ref.watch(settingsProvider.select((s) => s.currencySymbol));
+    final symbol = ref.watch(currencySymbolProvider);
     final plan = view.plan;
     final percent = purityText(plan.permille);
     final amounts =

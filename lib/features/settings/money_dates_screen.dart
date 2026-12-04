@@ -35,7 +35,7 @@ class MoneyDatesScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Money & dates')),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 4, 20, 40),
+        padding: const EdgeInsets.fromLTRB(Gap.page, 4, Gap.page, 40),
         children: [
           const SectionLabel('Money'),
           const SizedBox(height: Gap.m),

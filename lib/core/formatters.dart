@@ -1,5 +1,6 @@
 import 'package:intl/intl.dart';
 
+import '../domain/budget.dart' show BudgetMonth;
 import '../domain/date_range.dart';
 
 /// `$12.50`, `-$12.50`, `+$12.50`. Works on integer cents, never a double.
@@ -31,6 +32,17 @@ String formatDayHeader(DateTime d, {bool withYear = true}) =>
 
 /// `October 2026`
 String formatMonth(DateTime d) => DateFormat.yMMMM().format(d);
+
+/// `October 2026`, for a budget month.
+String formatBudgetMonth(BudgetMonth m) => formatMonth(m.firstOfMonth);
+
+/// `October`, for a budget month.
+String formatMonthName(BudgetMonth m) =>
+    DateFormat.MMMM().format(m.firstOfMonth);
+
+/// `Oct`, for a budget month.
+String formatMonthShort(BudgetMonth m) =>
+    DateFormat.MMM().format(m.firstOfMonth);
 
 /// `Oct 1 – Oct 7, 2026`, or with both years when the range crosses a year.
 String formatRange(DateRange range) {

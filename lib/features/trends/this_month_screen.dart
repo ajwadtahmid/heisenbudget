@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 
 import '../../core/design/section_label.dart';
 import '../../core/formatters.dart';
@@ -25,7 +24,7 @@ class ThisMonthScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final symbol = ref.watch(settingsProvider.select((s) => s.currencySymbol));
+    final symbol = ref.watch(currencySymbolProvider);
     final records = ref.watch(trendRecordsProvider);
 
     final Widget body;
@@ -41,7 +40,7 @@ class ThisMonthScreen extends ConsumerWidget {
       body = const Center(child: CircularProgressIndicator());
     } else {
       body = ListView(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
+        padding: const EdgeInsets.fromLTRB(Gap.page, 8, Gap.page, 40),
         children: [
           ..._recordsBlock(ref, symbol),
           ..._moversBlock(context, ref, symbol),
@@ -66,9 +65,7 @@ class ThisMonthScreen extends ConsumerWidget {
     if (movers == null || (movers.up.isEmpty && movers.down.isEmpty)) {
       return const [];
     }
-    final month = DateFormat.MMMM().format(
-      DateTime(movers.month.year, movers.month.month),
-    );
+    final month = formatMonthName(movers.month);
     return [
       const SizedBox(height: Gap.xl),
       const SectionLabel('What moved'),

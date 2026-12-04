@@ -24,7 +24,7 @@ class RecurringScreen extends ConsumerWidget {
     final rulesAsync = ref.watch(recurringRulesProvider);
     final rules = rulesAsync.value ?? const [];
     final categories = ref.watch(allCategoriesProvider).value ?? const [];
-    final symbol = ref.watch(settingsProvider.select((s) => s.currencySymbol));
+    final symbol = ref.watch(currencySymbolProvider);
     final c = context.appColors;
     final theme = Theme.of(context);
 
@@ -68,7 +68,7 @@ class RecurringScreen extends ConsumerWidget {
                 'transaction, such as rent or a salary.',
           )
         : ListView(
-            padding: const EdgeInsets.fromLTRB(20, 4, 20, 40),
+            padding: const EdgeInsets.fromLTRB(Gap.page, 4, Gap.page, 40),
             children: [
               for (final rule in sorted)
                 _RuleTile(
@@ -122,7 +122,7 @@ class _CatchUpNotice extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       key: const ValueKey('recurring-notice'),
-      margin: const EdgeInsets.fromLTRB(20, 4, 20, 8),
+      margin: const EdgeInsets.fromLTRB(Gap.page, 4, Gap.page, 8),
       padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
       decoration: BoxDecoration(
         border: Border.all(color: colors.error),

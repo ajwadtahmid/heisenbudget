@@ -107,7 +107,7 @@ class _GoalEntrySheetState extends ConsumerState<_GoalEntrySheet> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final c = context.appColors;
-    final symbol = ref.watch(settingsProvider.select((s) => s.currencySymbol));
+    final symbol = ref.watch(currencySymbolProvider);
     final saved = widget.view.plan.savedCents;
     final title = widget.takeOut ? 'Take money out' : 'Add money';
 
