@@ -30,7 +30,9 @@
 <a href="https://play.google.com/store/apps/details?id=com.ajwadtahmid.heisenbudget">
 <img src=".github/assets/images/get-it-on-play-store.png" alt="Get it on Google Play" align="center" height="54" /></a>
 
-<span>iOS listing coming soon</span>
+<a href="https://apps.apple.com/app/id6829341690">
+<img src=".github/assets/images/get-it-on-app-store.png" alt="Get it on App Store" align="center" height="54" /></a>
+
 
 </div>
 
